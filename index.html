@@ -110,7 +110,7 @@
     z-index: 4;
     box-shadow: 0 2px 0 0 var(--panel);
   }
-  .cat-header td {
+  .cat-label {
     background: #23262c;
     color: var(--muted);
     font-size: 0.7rem;
@@ -119,10 +119,19 @@
     padding: 4px 8px;
     text-align: left;
     border-left: none;
-    border-right: none;
     position: sticky;
     top: var(--header-height, 34px);
     left: 0;
+    z-index: 4;
+    box-shadow: 0 2px 0 0 #23262c;
+    width: 140px;
+  }
+  .cat-filler {
+    background: #23262c;
+    border-left: none;
+    border-right: none;
+    position: sticky;
+    top: var(--header-height, 34px);
     z-index: 3;
     box-shadow: 0 2px 0 0 #23262c;
   }
@@ -207,7 +216,7 @@
 <body>
 
 <h1>🔍 Cluedo Tracker</h1>
-<div class="sub">Tap a cell to cycle: blank → ruled out → maybe → has card. Tap "Envelope" column for your own deduction.</div>
+<div class="sub">Tap a cell to cycle: blank → ruled out → maybe → has card. Confirming a cell auto-rules-out the rest of that row — tap it once more to undo and restore what was there before. Tap "Envelope" column for your own deduction.</div>
 
 <div class="legend">
   <span><i class="dot empty"></i> Unknown</span>
@@ -334,10 +343,14 @@ function render() {
   Object.entries(CATEGORIES).forEach(([cat, items]) => {
     const catRow = document.createElement("tr");
     catRow.className = "cat-header";
-    const catCell = document.createElement("td");
-    catCell.colSpan = 2 + players.length;
-    catCell.textContent = cat;
-    catRow.appendChild(catCell);
+    const labelCell = document.createElement("td");
+    labelCell.className = "cat-label";
+    labelCell.textContent = cat;
+    catRow.appendChild(labelCell);
+    const fillerCell = document.createElement("td");
+    fillerCell.className = "cat-filler";
+    fillerCell.colSpan = 1 + players.length;
+    catRow.appendChild(fillerCell);
     tbody.appendChild(catRow);
 
     items.forEach(item => {
@@ -374,9 +387,34 @@ function cycleCell(item, who, td) {
   const current = board[item][who];
   const nextIdx = (STATES.indexOf(current) + 1) % STATES.length;
   const next = STATES[nextIdx];
-  board[item][who] = next;
-  td.className = "cell " + next;
-  td.textContent = SYMBOLS[next];
+
+  if (next === "has") {
+    // Confirming this cell: snapshot the row's other current states, tagged to this cell,
+    // then rule everyone else out. The snapshot lets us restore the row exactly if this
+    // specific confirmation gets undone later.
+    const snapshot = {};
+    Object.keys(board[item]).forEach(key => {
+      if (key === who || key.startsWith("__")) return;
+      snapshot[key] = board[item][key];
+    });
+    board[item].__snapshot = snapshot;
+    board[item].__confirmedWho = who;
+    Object.keys(snapshot).forEach(key => { board[item][key] = "out"; });
+    board[item][who] = "has";
+  } else if (current === "has" && board[item].__confirmedWho === who) {
+    // Un-confirming this exact cell: restore whatever the row looked like beforehand.
+    const snapshot = board[item].__snapshot;
+    if (snapshot) {
+      Object.keys(snapshot).forEach(key => { board[item][key] = snapshot[key]; });
+    }
+    delete board[item].__snapshot;
+    delete board[item].__confirmedWho;
+    board[item][who] = next;
+  } else {
+    board[item][who] = next;
+  }
+
+  render();
   saveState();
 }
 
