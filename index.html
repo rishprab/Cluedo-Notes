@@ -83,17 +83,19 @@
   .dot.maybe { background: var(--accent); }
 
   .table-wrap {
-    overflow-x: auto;
-    overflow-y: visible;
+    overflow: auto;
+    max-height: 70vh;
     border: 1px solid var(--line);
     border-radius: 10px;
   }
   table {
-    border-collapse: collapse;
+    border-collapse: separate;
+    border-spacing: 0;
     table-layout: fixed;
   }
   th, td {
-    border: 1px solid var(--line);
+    border-top: 1px solid var(--line);
+    border-left: 1px solid var(--line);
     padding: 0;
     text-align: center;
   }
@@ -106,6 +108,7 @@
     position: sticky;
     top: 0;
     z-index: 4;
+    box-shadow: 0 2px 0 0 var(--panel);
   }
   .cat-header td {
     background: #23262c;
@@ -119,7 +122,9 @@
     border-right: none;
     position: sticky;
     top: var(--header-height, 34px);
+    left: 0;
     z-index: 3;
+    box-shadow: 0 2px 0 0 #23262c;
   }
   .item-name {
     text-align: left;
@@ -131,6 +136,9 @@
     left: 0;
     z-index: 2;
     width: 140px;
+  }
+  thead .item-name {
+    z-index: 5;
   }
   .player-col-name {
     width: 120px;
@@ -304,9 +312,9 @@ function loadState() {
 
 function updateStickyOffset() {
   const headerRow = document.getElementById("headerRow");
-  const height = headerRow.offsetHeight;
+  const height = headerRow.getBoundingClientRect().height;
   if (height > 0) {
-    document.documentElement.style.setProperty("--header-height", height + "px");
+    document.documentElement.style.setProperty("--header-height", Math.ceil(height) + "px");
   }
 }
 
