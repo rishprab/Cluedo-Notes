@@ -2,462 +2,599 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cluedo Tracker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#14161a">
+<title>Cluedo Notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Patrick+Hand&family=Limelight&family=Josefin+Sans:wght@400;600;700&family=Permanent+Marker&family=Courier+Prime:wght@400;700&family=Special+Elite&family=Inter:wght@400;600;700&display=swap">
 <style>
-  :root {
-    --bg: #14161a;
-    --panel: #1e2127;
-    --line: #2c3037;
-    --accent: #c9a24b;
-    --accent-soft: #8a6f2f;
-    --text: #e9e7e2;
-    --muted: #8b8f98;
-    --red: #b5504f;
-    --green: #4f9b6e;
-  }
+  .app { position: fixed; inset: 0; }
+  .app.clone { pointer-events: none; z-index: 50; }
+  .scr { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; padding: 0 max(12px, env(safe-area-inset-right, 0px)) max(28px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .wrap { max-width: 560px; margin: 0 auto; }
+  .top-gap { height: max(14px, env(safe-area-inset-top, 0px)); }
+  .scr::-webkit-scrollbar { display: none; }
+  .hd { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .hd h3 { margin: 0; flex: 1; }
+  .hd > div { flex: 1; min-width: 0; }
+  .icb { width: 40px; height: 40px; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; border: 1px solid var(--cardBd); background: var(--cardBg); color: var(--acc); padding: 0; }
+  .icb svg { width: 20px; height: 20px; pointer-events: none; }
+  .case { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+  .slot { position: relative; padding: 6px 6px 7px; text-align: center; min-height: 58px; cursor: default; }
+  .slot small { display: block; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; opacity: .7; }
+  .slot b { display: block; font-size: 13px; line-height: 1.15; margin-top: 3px; }
+  .slot.hint { cursor: pointer; }
+  .slot.hint b::after { content: " ?"; }
+  .players { display: flex; gap: 6px; margin-bottom: 8px; align-items: center; }
+  .players input { flex: 1; min-width: 0; height: 38px; padding: 0 10px; font-size: 15px; }
+  .players button { height: 38px; padding: 0 12px; cursor: pointer; font-size: 13px; white-space: nowrap; }
+  .grid { position: relative; }
+  .row { display: grid; grid-template-columns: 104px repeat(var(--n), minmax(0, 1fr)); }
+  .row.head { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; }
+  .row .nm { display: flex; align-items: center; padding: 0 6px; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; position: relative; }
+  .row.head .nm, .row.head .ph { font-size: 11px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 6px 2px; line-height: 1.1; overflow: hidden; }
+  .cat { padding: 10px 6px 4px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+  .c { height: 40px; border: 0; padding: 0; background: transparent; cursor: pointer; position: relative; display: flex; align-items: center; justify-content: center; color: inherit; -webkit-tap-highlight-color: transparent; }
+  .c .mk { pointer-events: none; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+  .c svg { width: 24px; height: 24px; overflow: visible; }
+  .strike { position: absolute; left: 4px; right: 6px; top: 50%; height: 2px; transform-origin: left; transform: scaleX(0); pointer-events: none; }
+  .row.solved .strike { transform: scaleX(1); }
+  .overlay { position: absolute; inset: 0; z-index: 20; text-align: center; display: none; align-items: center; justify-content: center; padding: 24px; cursor: pointer; }
+  .overlay.on { display: flex; }
+  .overlay .tap { position: absolute; bottom: 18px; left: 0; right: 0; text-align: center; font-size: 12px; opacity: .6; }
+  .ftr { font-size: 11px; opacity: .6; margin-top: 12px; line-height: 1.4; }
+
+  /* ---------- theme picker (shared) ---------- */
+  .themes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .tb { position: relative; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 7px 4px 6px; height: 104px; border-radius: var(--cardR); border: 1px solid var(--cardBd); background: var(--cardBg); color: var(--ink); cursor: pointer; font: inherit; }
+  .tb.on { box-shadow: 0 0 0 2px var(--acc); }
+  .tb .tick { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); font: 700 9px Inter, sans-serif; letter-spacing: .06em; text-transform: uppercase; background: var(--acc); color: var(--accInk); padding: 1px 6px; border-radius: 99px; display: none; white-space: nowrap; }
+  .tb.on .tick { display: block; }
+  .tb .nm { font-size: 12px; font-weight: 700; line-height: 1.1; text-align: center; height: 27px; display: flex; align-items: center; }
+  .sw { width: 100%; height: 44px; border-radius: 6px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 4px; pointer-events: none; }
+  .sw.classic { background: #14161a; box-shadow: inset 0 0 0 1px #2c3037; }
+  .sw.classic i { width: 13px; height: 13px; border-radius: 3px; display: flex; align-items: center; justify-content: center; font: 700 9px Inter; font-style: normal; }
+  .sw.note { background: repeating-linear-gradient(180deg, #f6efdc 0 9px, #b9cde0 9px 10px); }
+  .sw.note::before { content: ""; position: absolute; left: 12px; top: 0; bottom: 0; width: 1.5px; background: rgba(214,74,74,.6); }
+  .sw.note span { font: 700 20px/1 Caveat; color: #1f3b66; transform: rotate(-6deg); }
+  .sw.deco { background: radial-gradient(ellipse at 50% 120%, rgba(226,184,79,.5), transparent 60%), #0e1512; }
+  .sw.deco span { width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff1c2, #e2b84f 45%, #8f6620); box-shadow: 0 0 8px rgba(226,184,79,.6); }
+  .sw.board { background: radial-gradient(circle at 20% 30%, rgba(0,0,0,.1) 1px, transparent 1.5px) 0 0 / 6px 6px, #b8875a; }
+  .sw.board span { width: 26px; height: 22px; background: #fdf6e3; box-shadow: 0 2px 3px rgba(0,0,0,.35); transform: rotate(-5deg); position: relative; }
+  .sw.board span::after { content: ""; position: absolute; top: -4px; left: 9px; width: 8px; height: 8px; border-radius: 50%; background: #c0392b; }
+  .tstrip { overflow: hidden; max-height: 0; transition: max-height .35s ease; }
+  .tstrip.on { max-height: 160px; }
+  .tstrip .themes { padding: 10px 2px 12px; }
+
+  /* ---------- landing (shared, themed by variables) ---------- */
+  .land { display: flex; flex-direction: column; gap: 12px; padding-top: 10px; }
+  .brand { text-align: center; padding: 18px 8px 6px; }
+  .brand .logo { width: 64px; height: 64px; margin: 0 auto 8px; color: var(--acc); }
+  .brand h1 { margin: 0; font: var(--titleFont); color: var(--acc); }
+  .brand p { margin: 4px 0 0; color: var(--mute); font-size: 14px; }
+  .lcard { background: var(--cardBg); border: 1px solid var(--cardBd); border-radius: var(--cardR); padding: 12px; }
+  .lcard h2 { margin: 0 0 10px; font: var(--hFont); color: var(--ink); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 4px 4px 10px; border-radius: 99px; background: var(--chipBg); color: var(--ink); font-size: 14px; }
+  .chip button { width: 26px; height: 26px; border-radius: 50%; border: 0; background: transparent; color: var(--mute); cursor: pointer; font-size: 13px; }
+  .lbtn { width: 100%; min-height: 48px; border-radius: var(--cardR); font: var(--btnFont); cursor: pointer; border: 1px solid var(--cardBd); background: var(--cardBg); color: var(--ink); }
+  .lbtn.go { background: var(--acc); color: var(--accInk); border-color: var(--acc); }
+  .lsmall { font-size: 12px; color: var(--mute); margin: 0; text-align: center; }
+
+  /* =========================================================
+     0. CLASSIC — your current tracker, tidied up
+     ========================================================= */
+  .t-classic { --ink: #e9e7e2; --mute: #8b8f98; --acc: #c9a24b; --accInk: #14161a; --cardBg: #1e2127; --cardBd: #2c3037; --cardR: 12px; --chipBg: #2c3037;
+    --titleFont: 700 30px/1.1 Inter, system-ui, sans-serif; --hFont: 600 13px Inter, sans-serif; --btnFont: 700 15px Inter, sans-serif;
+    background: #14161a; color: #e9e7e2; font-family: Inter, system-ui, sans-serif; }
+  .t-classic .lcard h2 { text-transform: uppercase; letter-spacing: .1em; color: var(--mute); }
+  .t-classic .scr { background: #14161a; }
+  .t-classic .hd h3 { font: 700 22px/1.1 Inter; color: #c9a24b; }
+  .t-classic .hd .sub { font-size: 12px; color: #8b8f98; }
+  .t-classic .clip { display: none; }
+  .t-classic .slot { background: #1e2127; border: 1px solid #2c3037; border-radius: 10px; }
+  .t-classic .slot small { color: #8b8f98; }
+  .t-classic .slot b { color: #5d626c; font-weight: 700; }
+  .t-classic .slot.known { border-color: #4f9b6e; background: rgba(79,155,110,.15); } .t-classic .slot.known b { color: #e9e7e2; }
+  .t-classic .slot.hint { border-color: #c9a24b; } .t-classic .slot.hint b { color: #c9a24b; }
+  .t-classic .players input { background: #1e2127; border: 1px solid #2c3037; color: #e9e7e2; border-radius: 8px; }
+  .t-classic .players button { background: #c9a24b; color: #14161a; border: 0; border-radius: 8px; font-weight: 700; }
+  .t-classic .grid { border: 1px solid #2c3037; border-radius: 10px; }
+  .t-classic .row.head { background: #1e2127; }
+  .t-classic .row.head .ph, .t-classic .row.head .nm { color: #c9a24b; font-weight: 600; }
+  .t-classic .row.head .nm { justify-content: flex-start; }
+  .t-classic .cat { background: #23262c; color: #8b8f98; padding: 5px 8px; }
+  .t-classic .row:not(.head) { border-top: 1px solid #2c3037; }
+  .t-classic .row .nm { background: #1e2127; }
+  .t-classic .row.solved .nm { color: #8b8f98; }
+  .t-classic .c { border-left: 1px solid #2c3037; }
+  .t-classic .c.env { background: rgba(201,162,75,.05); }
+  .t-classic .c.out { background: rgba(181,80,79,.18); color: #b5504f; }
+  .t-classic .c.maybe { background: rgba(201,162,75,.18); color: #c9a24b; font-weight: 700; }
+  .t-classic .c.has { background: rgba(79,155,110,.18); color: #4f9b6e; font-size: 18px; }
+  .t-classic .c.anim .mk { animation: cpop .28s cubic-bezier(.3,1.5,.5,1) both; }
+  .t-classic .strike { background: #8b8f98; height: 1.5px; transition: transform .35s ease-out; }
+  .t-classic .overlay { background: rgba(10,11,13,.85); }
+  .t-classic .acc { background: #1e2127; border: 1px solid #c9a24b; border-radius: 16px; padding: 22px 20px; text-align: center; }
+  .t-classic .acc .w { font: 700 26px Inter; color: #c9a24b; }
+  .t-classic .acc .l { font-size: 16px; line-height: 1.7; margin-top: 8px; }
+  @keyframes cpop { from { transform: scale(.3); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  /* landing variables for the other three looks */
+  .t-note { --ink: #2d2a32; --mute: #6d6573; --acc: #1f3b66; --accInk: #fff; --cardBg: #fffbe9; --cardBd: #9aa6b5; --cardR: 6px; --chipBg: #fff4c4;
+    --titleFont: 700 46px/1 Caveat, cursive; --hFont: 700 24px/1 Caveat, cursive; --btnFont: 400 19px "Patrick Hand", cursive; }
+  .t-note .lcard { transform: rotate(-.6deg); box-shadow: 0 2px 0 rgba(0,0,0,.06); }
+  .t-note .lcard:nth-of-type(2n) { transform: rotate(.5deg); }
+  .t-note .brand h1 { transform: rotate(-3deg); }
+  .t-note .brand p { font: 500 20px Caveat; }
+  .t-note .tb .nm { font: 400 15px/1 "Patrick Hand"; }
+  .t-deco { --ink: #efe5cc; --mute: #9fb5a8; --acc: #e2b84f; --accInk: #1a1206; --cardBg: #101b16; --cardBd: rgba(226,184,79,.45); --cardR: 2px; --chipBg: #1b2a22;
+    --titleFont: 400 40px/1 Limelight, serif; --hFont: 400 15px Limelight, serif; --btnFont: 700 13px "Josefin Sans"; }
+  .t-deco .lcard h2 { letter-spacing: .24em; text-transform: uppercase; color: #e2b84f; text-align: center; }
+  .t-deco .lbtn { letter-spacing: .16em; text-transform: uppercase; }
+  .t-deco .brand p { letter-spacing: .3em; text-transform: uppercase; font-size: 11px; }
+  .t-deco .brand h1 { text-shadow: 0 0 20px rgba(226,184,79,.4); letter-spacing: .06em; }
+  .t-board { --ink: #231a12; --mute: #6b5a48; --acc: #c0392b; --accInk: #fdf6e3; --cardBg: #fdf6e3; --cardBd: transparent; --cardR: 0; --chipBg: #ffe066;
+    --titleFont: 400 38px/1 "Permanent Marker", cursive; --hFont: 400 18px "Permanent Marker", cursive; --btnFont: 700 15px "Courier Prime", monospace; }
+  .t-board .lcard { box-shadow: 0 5px 10px rgba(0,0,0,.35); position: relative; transform: rotate(-.8deg); }
+  .t-board .lcard::before { content: ""; position: absolute; top: -7px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff8b80, #c0392b); box-shadow: 0 2px 2px rgba(0,0,0,.4); }
+  .t-board .brand h1 { color: #fdf6e3; text-shadow: 2px 2px 0 rgba(0,0,0,.35); transform: rotate(-2deg); }
+  .t-board .brand p { font: 13px "Special Elite"; color: #3a2a1a; background: #fdf6e3; display: inline-block; padding: 2px 8px; box-shadow: 0 2px 4px rgba(0,0,0,.3); }
+  .t-board .brand .logo { color: #fdf6e3; }
+  .t-board .lsmall { color: #3a2a1a; }
+  .t-board .lbtn { box-shadow: 0 4px 8px rgba(0,0,0,.3); }
+  .t-board .lbtn.go { border: 0; }
+  .t-board .icb { background: #fdf6e3; color: #c0392b; box-shadow: 0 2px 4px rgba(0,0,0,.3); }
+  .t-note .icb { color: #1f3b66; background: #fffbe9; }
+  /* =========================================================
+     1. DETECTIVE'S NOTEBOOK — pencil on lined paper
+     ========================================================= */
+  .t-note { background: #f3ecd9; color: #2d2a32; font-family: "Patrick Hand", "Comic Sans MS", cursive; }
+  .t-note .scr { background: repeating-linear-gradient(180deg, transparent 0 39px, #b9cde0 39px 40px), linear-gradient(90deg, transparent 0 112px, rgba(214,74,74,.5) 112px 113.5px, transparent 113.5px), #f6efdc; background-attachment: local; }
+  .t-note .scr::before { content: ""; position: absolute; right: 18px; top: 120px; width: 110px; height: 110px; border-radius: 50%; border: 9px solid rgba(146,96,48,.12); box-shadow: inset 0 0 0 2px rgba(146,96,48,.08); pointer-events: none; }
+  .t-note .hd h3 { font: 700 30px/1 Caveat, cursive; color: #1f3b66; }
+  .t-note .hd .sub { font: 500 15px Caveat, cursive; color: #6d6573; }
+  .t-note .clip { width: 34px; height: 54px; border: 3px solid #8c96a3; border-radius: 16px 16px 16px 16px; border-bottom-color: transparent; transform: rotate(14deg); margin-top: -26px; }
+  .t-note .slot { background: #fffbe9; border: 1.5px dashed #9aa6b5; border-radius: 4px; transform: rotate(-1deg); }
+  .t-note .slot:nth-child(2) { transform: rotate(1deg); }
+  .t-note .slot small { font-family: "Patrick Hand"; color: #6d6573; }
+  .t-note .slot b { font: 700 18px/1 Caveat; color: #1f3b66; }
+  .t-note .slot.known { background: #fff4c4; border-style: solid; border-color: #1f3b66; }
+  .t-note .slot.hint { animation: wobble 1.6s ease-in-out infinite; }
+  .t-note .players input { background: transparent; border: 0; border-bottom: 2px solid #1f3b66; font: 20px Caveat; color: #1f3b66; border-radius: 0; }
+  .t-note .players button { background: #1f3b66; color: #fff; border: 0; border-radius: 6px; font: 15px "Patrick Hand"; }
+  .t-note .row.head { background: #f6efdc; border-bottom: 2px solid #1f3b66; }
+  .t-note .row.head .ph { font: 700 17px/1 Caveat; color: #1f3b66; }
+  .t-note .row.head .nm { font: 700 17px/1 Caveat; color: #1f3b66; justify-content: flex-start; }
+  .t-note .cat { font: 700 20px/1 Caveat; letter-spacing: .02em; text-transform: none; color: #c0392b; padding-top: 16px; height: 40px; }
+  .t-note .row .nm { font-size: 16px; }
+  .t-note .c { border-left: 1px dotted rgba(31,59,102,.25); }
+  .t-note .c.env { background: rgba(214,168,76,.14); }
+  .t-note .c svg .d { fill: none; stroke: #2d2a32; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 70; stroke-dashoffset: 0; }
+  .t-note .c.out svg .d { stroke: #8a8590; }
+  .t-note .c.has svg .d { stroke: #1f3b66; }
+  .t-note .c.has svg .dot { fill: #1f3b66; }
+  .t-note .c.maybe .mk { font: 700 26px/1 Caveat; color: #c27a12; }
+  .t-note .c.anim svg .d { animation: draw .28s ease-out both; }
+  .t-note .c.anim svg .d2 { animation-delay: .14s; }
+  .t-note .c.anim.maybe .mk { animation: scrib .35s ease-out both; }
+  .t-note .c.anim svg .dot { animation: pop .3s .2s ease-out both; }
+  .t-note .strike { background: #c0392b; height: 2.5px; border-radius: 2px; transform-origin: left; transition: transform .45s ease-out; transform: scaleX(0) rotate(-1.5deg); }
+  .t-note .row.solved .strike { transform: scaleX(1) rotate(-1.5deg); }
+  .t-note .overlay { background: rgba(246,239,220,.86); }
+  .t-note .acc { text-align: center; color: #1f3b66; transform: rotate(-3deg); }
+  .t-note .acc .w { font: 700 48px/1 Caveat; color: #c0392b; }
+  .t-note .acc .l { font: 700 28px/1.2 Caveat; margin-top: 8px; }
+  .t-note .acc .ring { position: absolute; inset: -18px -28px; border: 3px solid #c0392b; border-radius: 50%; transform: rotate(4deg); }
+  @keyframes draw { from { stroke-dashoffset: 70; } to { stroke-dashoffset: 0; } }
+  @keyframes scrib { 0% { transform: scale(.2) rotate(-40deg); opacity: 0; } 70% { transform: scale(1.2) rotate(8deg); opacity: 1; } 100% { transform: none; } }
+  @keyframes pop { from { transform: scale(0); transform-origin: center; transform-box: fill-box; } to { transform: scale(1); transform-origin: center; transform-box: fill-box; } }
+  @keyframes wobble { 0%,100% { transform: rotate(-1deg); } 50% { transform: rotate(1.5deg) scale(1.03); } }
+
+  /* =========================================================
+     2. ART DECO MANSION — black lacquer, emerald, gold leaf
+     ========================================================= */
+  .t-deco { background: #0e1512; color: #efe5cc; font-family: "Josefin Sans", sans-serif; }
+  .t-deco .scr { background: radial-gradient(ellipse at 50% -10%, rgba(226,184,79,.16), transparent 50%), repeating-linear-gradient(90deg, rgba(226,184,79,.035) 0 1px, transparent 1px 26px), #0e1512; }
+  .t-deco .hd { gap: 8px; padding: 4px 0; position: relative; }
+  .t-deco .hd > div { text-align: center; }
+  .t-deco .hd > div::before { display: block; margin: 0 auto 2px; content: ""; width: 120px; height: 34px; background: conic-gradient(from 270deg at 50% 100%, transparent 0 0deg, #e2b84f 0 1.2deg, transparent 0 15deg, #e2b84f 0 16.2deg, transparent 0 30deg, #e2b84f 0 31.2deg, transparent 0 45deg, #e2b84f 0 46.2deg, transparent 0 60deg, #e2b84f 0 61.2deg, transparent 0 75deg, #e2b84f 0 76.2deg, transparent 0 90deg, #e2b84f 0 91.2deg, transparent 0 105deg, #e2b84f 0 106.2deg, transparent 0 120deg, #e2b84f 0 121.2deg, transparent 0 135deg, #e2b84f 0 136.2deg, transparent 0 150deg, #e2b84f 0 151.2deg, transparent 0 165deg, #e2b84f 0 166.2deg, transparent 0 180deg); border-radius: 60px 60px 0 0; opacity: .85; }
+  .t-deco .hd h3 { font: 400 26px/1 Limelight, serif; color: #e2b84f; letter-spacing: .06em; text-shadow: 0 0 18px rgba(226,184,79,.35); }
+  .t-deco .hd .sub { font-size: 11px; letter-spacing: .32em; text-transform: uppercase; color: #9fb5a8; }
+  .t-deco .clip { display: none; }
+  .t-deco .slot { border: 1px solid rgba(226,184,79,.5); background: linear-gradient(#12201a, #0b120f); clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px); }
+  .t-deco .slot small { color: #9fb5a8; font-size: 9px; letter-spacing: .24em; }
+  .t-deco .slot b { font: 400 15px/1.1 Limelight, serif; color: #6e7d74; }
+  .t-deco .slot.known { background: linear-gradient(#e9c766, #b8892f); }
+  .t-deco .slot.known small { color: #3b2a0c; } .t-deco .slot.known b { color: #1a1206; }
+  .t-deco .slot.hint b { color: #e2b84f; animation: glint 1.4s ease-in-out infinite; }
+  .t-deco .players input { background: #0b120f; border: 1px solid rgba(226,184,79,.4); color: #efe5cc; border-radius: 2px; font-family: "Josefin Sans"; }
+  .t-deco .players button { background: #e2b84f; color: #1a1206; border: 0; border-radius: 2px; font: 700 12px "Josefin Sans"; letter-spacing: .12em; text-transform: uppercase; }
+  .t-deco .row.head { background: #0e1512; border-bottom: 1px solid #e2b84f; box-shadow: 0 4px 0 -3px #e2b84f; }
+  .t-deco .row.head .ph, .t-deco .row.head .nm { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: #e2b84f; }
+  .t-deco .row.head .nm { justify-content: flex-start; }
+  .t-deco .cat { text-align: center; font: 400 15px Limelight, serif; letter-spacing: .3em; color: #e2b84f; padding: 14px 0 6px; display: flex; align-items: center; gap: 8px; }
+  .t-deco .cat::before, .t-deco .cat::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, #e2b84f); }
+  .t-deco .cat::after { transform: scaleX(-1); }
+  .t-deco .row:not(.head) { border-bottom: 1px solid rgba(226,184,79,.12); }
+  .t-deco .row .nm { font-size: 13.5px; color: #dcd3bc; }
+  .t-deco .c { border-left: 1px solid rgba(226,184,79,.12); }
+  .t-deco .c.env { background: rgba(31,90,64,.35); }
+  .t-deco .c.out .mk { color: #6e3b37; font-size: 15px; }
+  .t-deco .c.out .mk::before { content: ""; position: absolute; inset: 8px 10%; border: 1px solid rgba(110,59,55,.5); background: rgba(70,25,22,.35); }
+  .t-deco .c.maybe .mk { color: #e2b84f; font: 400 20px Limelight; text-shadow: 0 0 10px rgba(226,184,79,.7); animation: glint 2.4s ease-in-out infinite; }
+  .t-deco .coin { width: 28px; height: 28px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff1c2, #e2b84f 45%, #8f6620); box-shadow: 0 0 0 2px #0e1512, 0 0 0 3px #e2b84f, 0 0 12px rgba(226,184,79,.6); color: #2a1c05; font: 700 12px "Josefin Sans"; display: flex; align-items: center; justify-content: center; }
+  .t-deco .c.anim.has .coin { animation: flip .55s cubic-bezier(.3,1.3,.5,1) both; }
+  .t-deco .c.anim.out .mk { animation: fadein .35s ease-out both; }
+  .t-deco .strike { height: 100%; top: 0; left: 0; right: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,231,160,.4) 50%, transparent 70%); background-size: 300% 100%; transform: none; opacity: 0; }
+  .t-deco .row.shine .strike { animation: shine .9s ease-out both; }
+  .t-deco .row.solved .nm { color: #e2b84f; }
+  .t-deco .overlay { background: rgba(5,9,7,.9); }
+  .t-deco .acc { text-align: center; padding: 26px 18px; border: 1px solid #e2b84f; outline: 1px solid rgba(226,184,79,.4); outline-offset: 5px; background: #0e1512; }
+  .t-deco .acc .w { font: 400 30px/1.1 Limelight; color: #e2b84f; letter-spacing: .08em; }
+  .t-deco .acc .l { font-size: 15px; letter-spacing: .2em; text-transform: uppercase; margin-top: 12px; color: #efe5cc; line-height: 1.8; }
+  .t-deco .seal { width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #c9413a, #7d1712); box-shadow: 0 0 0 4px #7d1712, 0 4px 14px rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; font: 400 26px Limelight; color: #f3b9a8; }
+  @keyframes flip { 0% { transform: rotateY(90deg) scale(.4); } 100% { transform: rotateY(0) scale(1); } }
+  @keyframes fadein { from { opacity: 0; transform: scale(1.4); } to { opacity: 1; transform: none; } }
+  @keyframes glint { 0%,100% { opacity: .65; } 50% { opacity: 1; } }
+  @keyframes shine { 0% { opacity: 1; background-position: 100% 0; } 100% { opacity: 1; background-position: 0 0; } }
+
+  /* =========================================================
+     3. EVIDENCE BOARD — cork, tape, pins and sticky notes
+     ========================================================= */
+  .t-board { background: #a87a4d; color: #231a12; font-family: "Courier Prime", monospace; }
+  .t-board .scr { background: radial-gradient(circle at 20% 30%, rgba(0,0,0,.08) 1px, transparent 1.5px) 0 0 / 7px 7px, radial-gradient(circle at 70% 60%, rgba(255,255,255,.08) 1px, transparent 1.5px) 0 0 / 9px 9px, linear-gradient(#b8875a, #a47548); background-attachment: local; }
+  .t-board .hd h3 { font: 400 28px/1 "Permanent Marker", cursive; color: #fdf6e3; text-shadow: 2px 2px 0 rgba(0,0,0,.35); transform: rotate(-2deg); }
+  .t-board .hd .sub { font: 12px "Special Elite"; color: #3a2a1a; background: #fdf6e3; padding: 2px 6px; display: inline-block; transform: rotate(1deg); box-shadow: 0 2px 4px rgba(0,0,0,.3); }
+  .t-board .clip { width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff8b80, #c0392b); box-shadow: 0 3px 3px rgba(0,0,0,.4); }
+  .t-board .slot { background: #fdf6e3; box-shadow: 0 4px 8px rgba(0,0,0,.35); padding: 8px 6px 18px; transform: rotate(-2deg); }
+  .t-board .slot:nth-child(2) { transform: rotate(1.5deg); } .t-board .slot:nth-child(3) { transform: rotate(-.5deg); }
+  .t-board .slot::before { content: ""; position: absolute; top: -6px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ffe17a, #c99a12); box-shadow: 0 2px 2px rgba(0,0,0,.4); }
+  .t-board .slot small { font: 11px "Special Elite"; }
+  .t-board .slot b { font: 400 15px/1.1 "Permanent Marker"; color: #8a8178; }
+  .t-board .slot.known b { color: #c0392b; }
+  .t-board .slot.known::after { content: "SOLVED"; position: absolute; right: 2px; bottom: 2px; font: 700 9px "Courier Prime"; color: #c0392b; border: 1.5px solid #c0392b; padding: 0 3px; transform: rotate(-8deg); }
+  .t-board .slot.hint { animation: tug 1.2s ease-in-out infinite; }
+  .t-board .slot.hint b { color: #c27a12; }
+  .t-board .players input { background: #fdf6e3; border: 0; box-shadow: 0 2px 4px rgba(0,0,0,.3); font: 14px "Special Elite"; color: #231a12; border-radius: 0; }
+  .t-board .players button { background: #231a12; color: #fdf6e3; border: 0; font: 700 13px "Courier Prime"; border-radius: 0; box-shadow: 0 2px 4px rgba(0,0,0,.3); }
+  .t-board .grid { background: #fdf6e3; box-shadow: 0 6px 14px rgba(0,0,0,.35); padding: 0 0 6px; }
+  .t-board .grid::before, .t-board .grid::after { content: ""; position: absolute; top: -8px; width: 70px; height: 20px; background: rgba(255,250,220,.6); box-shadow: 0 1px 2px rgba(0,0,0,.15); z-index: 6; }
+  .t-board .grid::before { left: -12px; transform: rotate(-30deg); } .t-board .grid::after { right: -12px; transform: rotate(30deg); }
+  .t-board .row.head { background: #231a12; }
+  .t-board .row.head .ph, .t-board .row.head .nm { color: #fdf6e3; font: 700 11px "Courier Prime"; }
+  .t-board .row.head .nm { justify-content: flex-start; }
+  .t-board .cat { font: 400 15px "Permanent Marker"; color: #c0392b; text-transform: uppercase; letter-spacing: .08em; }
+  .t-board .row:not(.head) { border-bottom: 1px solid #e5dcc4; }
+  .t-board .row .nm { font-size: 12px; }
+  .t-board .c { border-left: 1px solid #e5dcc4; }
+  .t-board .c.env { background: repeating-linear-gradient(-45deg, rgba(192,57,43,.06) 0 6px, transparent 6px 12px); }
+  .t-board .tape { position: absolute; width: 24px; height: 6px; background: rgba(192,57,43,.78); transform: rotate(45deg); box-shadow: 0 1px 1px rgba(0,0,0,.2); }
+  .t-board .tape.t2 { transform: rotate(-45deg); }
+  .t-board .c.anim .tape { animation: tapeOn .22s ease-out both; } .t-board .c.anim .tape.t2 { animation-delay: .12s; }
+  .t-board .sticky { width: 26px; height: 24px; background: #ffe066; box-shadow: 1px 2px 3px rgba(0,0,0,.25); font: 400 15px/24px "Permanent Marker"; color: #8a5a00; text-align: center; transform: rotate(-6deg); }
+  .t-board .c.anim .sticky { animation: stick .35s cubic-bezier(.3,1.4,.5,1) both; }
+  .t-board .pin { width: 26px; height: 30px; }
+  .t-board .c.anim .pin { animation: pinDrop .4s cubic-bezier(.3,1.5,.5,1) both; }
+  .t-board .strike { background: none; height: 0; border-top: 2px solid #c0392b; transition: transform .45s ease-out; }
+  .t-board .overlay { background: rgba(40,26,14,.75); }
+  .t-board .acc { background: #fdf6e3; padding: 22px 18px 18px; box-shadow: 0 12px 30px rgba(0,0,0,.5); text-align: center; transform: rotate(-2deg); position: relative; }
+  .t-board .acc::before { content: ""; position: absolute; top: -10px; left: 50%; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff8b80, #c0392b); box-shadow: 0 3px 3px rgba(0,0,0,.4); }
+  .t-board .acc .w { font: 400 32px/1 "Permanent Marker"; color: #c0392b; }
+  .t-board .acc .l { font: 15px/1.7 "Special Elite"; margin-top: 10px; }
+  .t-board .acc .stamp { display: inline-block; margin-top: 12px; font: 700 18px "Courier Prime"; color: #c0392b; border: 3px solid #c0392b; padding: 2px 10px; transform: rotate(-8deg); letter-spacing: .1em; }
+  @keyframes tapeOn { from { width: 0; } to { width: 24px; } }
+  @keyframes stick { 0% { transform: rotate(-30deg) scale(.3) translateY(-10px); opacity: 0; } 100% { transform: rotate(-6deg); opacity: 1; } }
+  @keyframes pinDrop { 0% { transform: translateY(-22px) scale(1.5); opacity: 0; } 100% { transform: none; opacity: 1; } }
+  @keyframes tug { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg) translateY(-2px); } }
+
+  .t-deco .coin i { width: 9px; height: 9px; background: linear-gradient(135deg, #a77a28, #6e4d14); transform: rotate(45deg); box-shadow: 1px 1px 0 rgba(255,241,194,.6); }
+  @media (prefers-reduced-motion: reduce) { .app *, .app *::before, .app *::after { animation: none !important; transition: none !important; } }
+
+  /* ---------- page shell ---------- */
   * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    padding: 16px;
-  }
-  h1 {
-    font-size: 1.3rem;
-    margin: 0 0 4px 0;
-    letter-spacing: 0.5px;
-    color: var(--accent);
-  }
-  .sub {
-    color: var(--muted);
-    font-size: 0.85rem;
-    margin-bottom: 16px;
-  }
-  .controls {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-bottom: 16px;
-  }
-  button {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    color: var(--text);
-    padding: 8px 12px;
-    border-radius: 8px;
-    font-size: 0.85rem;
-    cursor: pointer;
-  }
-  button:active { transform: scale(0.97); }
-  .add-player {
-    display: flex;
-    gap: 6px;
-  }
-  input[type=text] {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    color: var(--text);
-    padding: 8px 10px;
-    border-radius: 8px;
-    font-size: 0.85rem;
-    width: 140px;
-  }
-  .legend {
-    display: flex;
-    gap: 14px;
-    font-size: 0.75rem;
-    color: var(--muted);
-    margin-bottom: 12px;
-    flex-wrap: wrap;
-  }
-  .legend span { display: flex; align-items: center; gap: 4px; }
-  .dot {
-    width: 10px; height: 10px; border-radius: 50%;
-    display: inline-block;
-  }
-  .dot.empty { border: 1px solid var(--line); }
-  .dot.out { background: var(--red); }
-  .dot.has { background: var(--green); }
-  .dot.maybe { background: var(--accent); }
+  html, body { margin: 0; height: 100%; }
+  body { font: 15px/1.45 Inter, system-ui, sans-serif; -webkit-text-size-adjust: 100%; overflow: hidden; }
+  button { font-family: inherit; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
+  .lbtn:disabled { opacity: .45; cursor: default; }
+  .hint-text { font-size: 12px; color: var(--mute); margin: 8px 0 0; }
+  /* free notes under the grid */
+  .notesbox { margin-top: 16px; }
+  .notesbox h4 { margin: 0 0 6px; font: var(--hFont); color: var(--acc); }
+  .notesbox textarea { width: 100%; min-height: 120px; resize: vertical; padding: 10px; font: 15px/1.5 inherit; font-family: inherit; color: var(--ink); background: var(--cardBg); border: 1px solid var(--cardBd); border-radius: var(--cardR); }
+  .t-note .notesbox textarea { font: 21px/1.4 Caveat, cursive; background: rgba(255,251,233,.7); }
+  .t-board .notesbox textarea { background: #ffe98a; border: 0; box-shadow: 0 4px 8px rgba(0,0,0,.3); font: 15px/1.5 "Special Elite", monospace; color: #3a2a1a; transform: rotate(-.6deg); }
+  .t-board .notesbox h4 { color: #fdf6e3; text-shadow: 1px 1px 0 rgba(0,0,0,.35); }
+  .t-deco .notesbox h4 { letter-spacing: .2em; text-transform: uppercase; text-align: center; }
+  .t-classic .notesbox h4 { text-transform: uppercase; letter-spacing: .1em; color: var(--mute); }
+  .confirm { display: none; }
+  .confirm.on { display: block; }
+  .t-classic .ftr, .t-deco .ftr { color: var(--mute); }
+  .t-board .ftr { color: #3a2a1a; opacity: .8; }
 
-  .table-wrap {
-    overflow: auto;
-    max-height: 70vh;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-  }
-  table {
-    border-collapse: separate;
-    border-spacing: 0;
-    table-layout: fixed;
-  }
-  th, td {
-    border-top: 1px solid var(--line);
-    border-left: 1px solid var(--line);
-    padding: 0;
-    text-align: center;
-  }
-  th {
-    background: var(--panel);
-    color: var(--accent);
-    font-size: 0.72rem;
-    font-weight: 600;
-    padding: 8px 4px;
-    position: sticky;
-    top: 0;
-    z-index: 4;
-    box-shadow: 0 2px 0 0 var(--panel);
-  }
-  .cat-label {
-    background: #23262c;
-    color: var(--muted);
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    padding: 4px 8px;
-    text-align: left;
-    border-left: none;
-    position: sticky;
-    top: var(--header-height, 34px);
-    left: 0;
-    z-index: 4;
-    box-shadow: 0 2px 0 0 #23262c;
-    width: 140px;
-  }
-  .cat-filler {
-    background: #23262c;
-    border-left: none;
-    border-right: none;
-    position: sticky;
-    top: var(--header-height, 34px);
-    z-index: 3;
-    box-shadow: 0 2px 0 0 #23262c;
-  }
-  .item-name {
-    text-align: left;
-    padding: 8px 10px !important;
-    font-size: 0.82rem;
-    white-space: nowrap;
-    background: var(--panel);
-    position: sticky;
-    left: 0;
-    z-index: 2;
-    width: 140px;
-  }
-  thead .item-name {
-    z-index: 5;
-  }
-  .player-col-name {
-    width: 120px;
-  }
-  .player-header-inner {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    white-space: nowrap;
-  }
-  .player-header-inner .name-text {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 88px;
-  }
-  .cell {
-    width: 44px;
-    height: 40px;
-    cursor: pointer;
-    font-size: 1rem;
-    user-select: none;
-  }
-  .cell.empty { background: transparent; }
-  .cell.out { background: rgba(181, 80, 79, 0.18); color: var(--red); }
-  .cell.has { background: rgba(79, 155, 110, 0.18); color: var(--green); }
-  .cell.maybe { background: rgba(201, 162, 75, 0.18); color: var(--accent); }
-
-  .remove-player {
-    background: none;
-    border: none;
-    color: var(--muted);
-    font-size: 0.9rem;
-    cursor: pointer;
-    padding: 2px 4px;
-  }
-
-  .notes-section {
-    margin-top: 20px;
-  }
-  .notes-section h2 {
-    font-size: 1rem;
-    color: var(--accent);
-    margin-bottom: 8px;
-  }
-  textarea {
-    width: 100%;
-    min-height: 110px;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    color: var(--text);
-    border-radius: 8px;
-    padding: 10px;
-    font-size: 0.85rem;
-    font-family: inherit;
-    resize: vertical;
-  }
-  .footer-note {
-    color: var(--muted);
-    font-size: 0.72rem;
-    margin-top: 18px;
-    line-height: 1.4;
-  }
 </style>
 </head>
 <body>
-
-<h1>🔍 Cluedo Tracker</h1>
-<div class="sub">Tap a cell to cycle: blank → ruled out → maybe → has card. Confirming a cell auto-rules-out the rest of that row — tap it once more to undo and restore what was there before. Tap "Envelope" column for your own deduction.</div>
-
-<div class="legend">
-  <span><i class="dot empty"></i> Unknown</span>
-  <span><i class="dot out"></i> Ruled out (they don't have it)</span>
-  <span><i class="dot maybe"></i> Maybe</span>
-  <span><i class="dot has"></i> Confirmed has it</span>
-</div>
-
-<div class="controls">
-  <div class="add-player">
-    <input type="text" id="newPlayerName" placeholder="Player name" maxlength="12">
-    <button onclick="addPlayer()">+ Add Player</button>
-  </div>
-  <button onclick="clearEverything()">Clear Everything</button>
-</div>
-
-<div class="table-wrap">
-  <table id="trackerTable">
-    <thead>
-      <tr id="headerRow">
-        <th class="item-name">Card</th>
-        <th class="player-col-name">Envelope</th>
-      </tr>
-    </thead>
-    <tbody id="tableBody"></tbody>
-  </table>
-</div>
-
-<div class="notes-section">
-  <h2>Notes</h2>
-  <textarea id="notesArea" placeholder="Free notes, suggestions made, who showed what, hunches..."></textarea>
-</div>
-
-<div class="footer-note">
-  Runs entirely in your browser — nothing is uploaded or saved anywhere online. Your board and notes are automatically saved to this browser's local storage, so closing or reloading the tab won't lose your progress. Use "Clear Everything" to wipe it and start a fresh game.
-</div>
-
+<div class="app t-classic" id="app"></div>
 <script>
 const CATEGORIES = {
-  "Suspects": ["Miss Scarlett", "Colonel Mustard", "Mrs White", "Reverend Green", "Mrs Peacock", "Professor Plum"],
-  "Weapons": ["Candlestick", "Dagger", "Lead Pipe", "Revolver", "Rope", "Spanner"],
-  "Rooms": ["Kitchen", "Ballroom", "Conservatory", "Dining Room", "Billiard Room", "Library", "Lounge", "Hall", "Study"]
+  Suspects: ["Miss Scarlett", "Colonel Mustard", "Mrs White", "Reverend Green", "Mrs Peacock", "Professor Plum"],
+  Weapons: ["Candlestick", "Dagger", "Lead Pipe", "Revolver", "Rope", "Spanner"],
+  Rooms: ["Kitchen", "Ballroom", "Conservatory", "Dining Room", "Billiard Room", "Library", "Lounge", "Hall", "Study"]
 };
-
+const SLOT = { Suspects: "Who", Weapons: "With", Rooms: "Where" };
 const STATES = ["empty", "out", "maybe", "has"];
-const SYMBOLS = { empty: "", out: "✕", maybe: "?", has: "●" };
+const PIN = ["#c0392b", "#2e6fbf", "#2f8f4e", "#d99a1e", "#7b4bb0", "#16a3a3"];
+const THEMES = [["classic", "Classic"], ["note", "Notebook"], ["deco", "Art deco"], ["board", "Evidence board"]];
+const THEME_BG = { classic: "#14161a", note: "#f6efdc", deco: "#0e1512", board: "#a87a4d" };
+const STORAGE_KEY = "cluedoTrackerState";   // same key as before, so saved games carry over
+const THEME_KEY = "cluedoTheme";
+const MAX_PLAYERS = 6;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const STORAGE_KEY = "cluedoTrackerState";
+let theme = "classic", screen = "land", stripOpen = false, revealing = false, armNew = false;
+let players = [], board = {}, notes = "", hasSaved = false;
+const cols = () => ["Envelope", ...players];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const allItems = () => Object.values(CATEGORIES).flat();
 
-function escapeHtml(str) {
-  const div = document.createElement("div");
-  div.textContent = str;
-  return div.innerHTML;
-}
-
-let players = ["P1", "P2"];
-// board[itemName] = { "Envelope": state, "P1": state, ... }
-let board = {};
-
+// ---------- saving (this browser only) ----------
 function initBoard() {
   board = {};
-  Object.values(CATEGORIES).flat().forEach(item => {
-    board[item] = { "Envelope": "empty" };
-    players.forEach(p => board[item][p] = "empty");
+  allItems().forEach(item => { board[item] = { Envelope: "empty" }; players.forEach(p => board[item][p] = "empty"); });
+}
+function fillGaps() {
+  allItems().forEach(item => {
+    if (!board[item]) board[item] = {};
+    if (board[item].Envelope === undefined) board[item].Envelope = "empty";
+    players.forEach(p => { if (board[item][p] === undefined) board[item][p] = "empty"; });
   });
 }
-
 function saveState() {
-  try {
-    const data = { players, board, notes: document.getElementById("notesArea").value };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  } catch (e) {
-    console.warn("Could not save Cluedo tracker state:", e);
-  }
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ players, board, notes, started: true })); hasSaved = true; }
+  catch (e) { console.warn("Could not save Cluedo tracker state:", e); }
 }
-
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return false;
-    const data = JSON.parse(raw);
-    if (!data || !data.players || !data.board) return false;
-    players = data.players;
-    board = data.board;
-    // Ensure every item/player combo exists in case categories changed
-    Object.values(CATEGORIES).flat().forEach(item => {
-      if (!board[item]) board[item] = { "Envelope": "empty" };
-      if (board[item]["Envelope"] === undefined) board[item]["Envelope"] = "empty";
-      players.forEach(p => {
-        if (board[item][p] === undefined) board[item][p] = "empty";
-      });
-    });
-    if (typeof data.notes === "string") {
-      document.getElementById("notesArea").value = data.notes;
-    }
+    const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    if (!data || !Array.isArray(data.players) || !data.board) return false;
+    players = data.players.slice(0, MAX_PLAYERS); board = data.board; notes = typeof data.notes === "string" ? data.notes : "";
+    fillGaps();
     return true;
-  } catch (e) {
-    console.warn("Could not load Cluedo tracker state:", e);
-    return false;
-  }
+  } catch (e) { console.warn("Could not load Cluedo tracker state:", e); return false; }
 }
+try { const t = localStorage.getItem(THEME_KEY); if (THEMES.some(([k]) => k === t)) theme = t; } catch (e) {}
+hasSaved = loadState();
+if (!hasSaved) initBoard();
 
-function updateStickyOffset() {
-  const headerRow = document.getElementById("headerRow");
-  const height = headerRow.getBoundingClientRect().height;
-  if (height > 0) {
-    document.documentElement.style.setProperty("--header-height", Math.ceil(height) + "px");
-  }
-}
-
-function render() {
-  const headerRow = document.getElementById("headerRow");
-  headerRow.innerHTML = '<th class="item-name">Card</th><th class="player-col-name">Envelope</th>';
-  players.forEach((p, idx) => {
-    const th = document.createElement("th");
-    th.className = "player-col-name";
-    th.innerHTML = '<span class="player-header-inner"><span class="name-text">' + escapeHtml(p) + '</span><button class="remove-player" onclick="removePlayer(' + idx + ')">✕</button></span>';
-    headerRow.appendChild(th);
-  });
-
-  const tbody = document.getElementById("tableBody");
-  tbody.innerHTML = "";
-
+// ---------- what the envelope must hold ----------
+// Marked by you, or every player is ruled out for one card, or it's the only card in its group nobody holds
+function deduce() {
+  const out = {};
   Object.entries(CATEGORIES).forEach(([cat, items]) => {
-    const catRow = document.createElement("tr");
-    catRow.className = "cat-header";
-    const labelCell = document.createElement("td");
-    labelCell.className = "cat-label";
-    labelCell.textContent = cat;
-    catRow.appendChild(labelCell);
-    const fillerCell = document.createElement("td");
-    fillerCell.className = "cat-filler";
-    fillerCell.colSpan = 1 + players.length;
-    catRow.appendChild(fillerCell);
-    tbody.appendChild(catRow);
-
-    items.forEach(item => {
-      const row = document.createElement("tr");
-      const nameCell = document.createElement("td");
-      nameCell.className = "item-name";
-      nameCell.textContent = item;
-      row.appendChild(nameCell);
-
-      const envCell = makeCell(item, "Envelope");
-      row.appendChild(envCell);
-
-      players.forEach(p => {
-        row.appendChild(makeCell(item, p));
-      });
-
-      tbody.appendChild(row);
-    });
+    const known = items.find(i => board[i].Envelope === "has");
+    if (known) return out[cat] = { card: known, known: true };
+    if (!players.length) return out[cat] = {};
+    const left = items.filter(i => players.every(p => board[i][p] === "out") && board[i].Envelope !== "out");
+    const notHeld = items.filter(i => !players.some(p => board[i][p] === "has") && board[i].Envelope !== "out");
+    const pick = left.length === 1 ? left[0] : notHeld.length === 1 ? notHeld[0] : null;
+    out[cat] = pick ? { card: pick, hint: true } : {};
   });
-
-  updateStickyOffset();
+  return out;
 }
 
-function makeCell(item, who) {
-  const td = document.createElement("td");
-  const state = board[item][who];
-  td.className = "cell " + state;
-  td.textContent = SYMBOLS[state];
-  td.onclick = () => cycleCell(item, who, td);
-  return td;
+// ---------- the marks, drawn per look ----------
+function mark(th, state, who) {
+  if (state === "empty") return "";
+  if (th === "classic") return { out: "✕", maybe: "?", has: "●" }[state];
+  if (th === "note") {
+    if (state === "out") return `<svg viewBox="0 0 24 24"><path class="d" d="M6 6.5 Q12 12 18.5 17.5"/><path class="d d2" d="M18 6 Q11 12.5 5.5 18"/></svg>`;
+    if (state === "maybe") return "?";
+    return `<svg viewBox="0 0 24 24"><path class="d" d="M12 3.5 C 18 3.2 20.5 8 20 12.5 C 19.5 17.5 15 20.6 11 20.2 C 6 19.8 3.4 15.6 3.8 11.4 C 4.3 7 7.8 3.9 12.8 4.4"/><circle class="dot" cx="12" cy="12" r="3.6"/></svg>`;
+  }
+  if (th === "deco") return state === "out" ? "✕" : state === "maybe" ? "?" : `<span class="coin"><i></i></span>`;
+  if (state === "out") return `<span class="tape"></span><span class="tape t2"></span>`;
+  if (state === "maybe") return `<span class="sticky">?</span>`;
+  const col = who === "Envelope" ? "#231a12" : PIN[players.indexOf(who) % PIN.length];
+  return `<svg class="pin" viewBox="0 0 26 30"><ellipse cx="14" cy="27" rx="6" ry="2" fill="rgba(0,0,0,.25)"/><path d="M13 14 L13 27" stroke="#777" stroke-width="2"/><circle cx="13" cy="10" r="8" fill="${col}"/><circle cx="10.5" cy="7.5" r="2.6" fill="rgba(255,255,255,.55)"/></svg>`;
 }
 
-function cycleCell(item, who, td) {
-  const current = board[item][who];
-  const nextIdx = (STATES.indexOf(current) + 1) % STATES.length;
-  const next = STATES[nextIdx];
+const TITLES = {
+  classic: { h: "Cluedo Notes", s: "Tap a square to mark it", env: "Envelope", tag: "Your private detective's grid", title: "Cluedo Notes" },
+  note: { h: "Case notes", s: "Tap a square to pencil it in", env: "✉ Env.", tag: "Pencil, paper and a hunch", title: "Cluedo notes" },
+  deco: { h: "Cluedo", s: "The Tudor Mansion Affair", env: "✉", tag: "A murder at the mansion", title: "Cluedo Notes" },
+  board: { h: "Who did it?", s: "Pin it. Tape it. Solve it.", env: "Envelope", tag: "Pin it. Tape it. Solve it.", title: "Cluedo Notes" }
+};
+const LOGO = {
+  classic: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4"><circle cx="27" cy="27" r="15"/><path d="M38 38 L54 54" stroke-linecap="round" stroke-width="6"/></svg>`,
+  note: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><rect x="14" y="8" width="36" height="48" rx="3" transform="rotate(-6 32 32)"/><path d="M21 22 L42 20 M22 30 L43 28 M23 38 L36 37"/><path d="M44 44 L56 30" stroke-width="5"/></svg>`,
+  deco: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M8 44 A24 24 0 0 1 56 44 Z"/><path d="M32 44 L32 20 M32 44 L15 27 M32 44 L49 27 M32 44 L10 38 M32 44 L54 38"/><path d="M6 50 H58"/></svg>`,
+  board: `<svg viewBox="0 0 64 64"><rect x="12" y="14" width="40" height="36" fill="#fdf6e3" transform="rotate(-5 32 32)"/><circle cx="31" cy="15" r="5" fill="#c0392b"/><path d="M20 30 L44 28 M21 38 L38 37" stroke="#231a12" stroke-width="2"/></svg>`
+};
+const PALETTE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.6-1.8-.3-1.3.5-2.2 1.8-2.2H18a3 3 0 0 0 3-3c0-6-4-11-9-11z"/><circle cx="7.5" cy="11" r="1.3" fill="currentColor"/><circle cx="10.5" cy="7" r="1.3" fill="currentColor"/><circle cx="15" cy="7.5" r="1.3" fill="currentColor"/></svg>`;
+const BACK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5 L8 12 L15 19"/></svg>`;
+const SW = { classic: `<i style="background:rgba(181,80,79,.3);color:#b5504f">✕</i><i style="background:rgba(201,162,75,.3);color:#c9a24b">?</i><i style="background:rgba(79,155,110,.3);color:#4f9b6e">●</i>`, note: `<span>✕ ?</span>`, deco: `<span></span>`, board: `<span></span>` };
 
+const pickerHTML = th => `<div class="themes">${THEMES.map(([k, n]) => `<button class="tb ${k === th ? "on" : ""}" data-theme="${k}" aria-pressed="${k === th}"><span class="tick">Selected</span><span class="sw ${k}">${SW[k]}</span><span class="nm">${n}</span></button>`).join("")}</div>`;
+
+function landHTML(th) {
+  const t = TITLES[th];
+  return `<div class="land"><div class="brand"><div class="logo">${LOGO[th]}</div><h1>${t.title}</h1><p>${t.tag}</p></div>
+    <div class="lcard"><h2>Pick a look</h2>${pickerHTML(th)}</div>
+    <div class="lcard"><h2>Who's playing?</h2><div class="chips">${players.map((p, i) => `<span class="chip">${esc(p)}<button data-rm="${i}" aria-label="Remove ${esc(p)}">✕</button></span>`).join("") || `<span class="lsmall">No players yet.</span>`}</div>
+      <div class="players"><input id="np" type="text" placeholder="Add a player" maxlength="12" autocomplete="off"><button id="add">+ Add</button></div><p class="lsmall" style="text-align:left">Add everyone at the table, including you. Up to ${MAX_PLAYERS}.</p></div>
+    ${hasSaved
+      ? `<button class="lbtn go" data-go="continue" ${players.length ? "" : "disabled"}>Continue saved game</button>
+         <button class="lbtn" data-go="new" ${players.length ? "" : "disabled"}>${armNew ? "Tap again to wipe the marks and notes" : "Start a new game"}</button>
+         <p class="lsmall">A new game keeps the players but clears every mark and note.</p>`
+      : `<button class="lbtn go" data-go="new" ${players.length ? "" : "disabled"}>Start a new game</button>`}
+    <p class="lsmall">Everything stays on this phone. Nothing is uploaded.</p></div>`;
+}
+
+function gameHTML(th) {
+  const t = TITLES[th], d = deduce();
+  return `<div class="hd"><button class="icb" data-go="home" aria-label="Back to the start screen">${BACK}</button><div><h3>${t.h}</h3><span class="sub">${t.s}</span></div><button class="icb" data-go="strip" aria-label="Change the look" aria-expanded="${stripOpen}">${PALETTE}</button></div>
+    <div class="tstrip ${stripOpen ? "on" : ""}">${pickerHTML(th)}</div>
+    <div class="case">${Object.keys(CATEGORIES).map(cat => { const x = d[cat]; return `<div class="slot ${x.known ? "known" : x.hint ? "hint" : ""}" data-slot="${cat}" ${x.hint ? `role="button" tabindex="0" aria-label="Put ${esc(x.card)} in the envelope"` : ""}><small>${SLOT[cat]}</small><b>${x.card ? esc(x.card) : "?"}</b></div>`; }).join("")}</div>
+    <div class="grid" style="--n:${cols().length}">
+      <div class="row head"><div class="nm">Card</div>${cols().map(c => `<div class="ph">${c === "Envelope" ? t.env : esc(c)}</div>`).join("")}</div>
+      ${Object.entries(CATEGORIES).map(([cat, items]) => `<div class="cat">${cat}</div>` + items.map(i => {
+        const solved = cols().some(c => board[i][c] === "has");
+        return `<div class="row ${solved ? "solved" : ""}" data-i="${esc(i)}"><div class="nm">${esc(i)}<span class="strike"></span></div>${cols().map(c => `<button class="c ${board[i][c]} ${c === "Envelope" ? "env" : ""}" data-c="${esc(c)}" aria-label="${esc(i)}, ${esc(c)}: ${board[i][c] === "empty" ? "unknown" : board[i][c] === "out" ? "ruled out" : board[i][c] === "maybe" ? "maybe" : "has it"}"><span class="mk">${mark(th, board[i][c], c)}</span></button>`).join("")}</div>`;
+      }).join("")).join("")}
+    </div>
+    <div class="notesbox"><h4>Notes</h4><textarea id="notesArea" placeholder="Suggestions made, who showed what, hunches…">${esc(notes)}</textarea></div>
+    <div class="ftr">Tap a square to cycle: blank → ruled out → maybe → has it. Confirming a card rules out the rest of its row; tap it again to undo. Tap a guess in the case file to put it in the envelope. Saved on this phone only.</div>`;
+}
+
+const appEl = () => document.getElementById("app");
+function inner(th) { return `<div class="scr"><div class="wrap"><div class="top-gap"></div>${screen === "land" ? landHTML(th) : gameHTML(th)}</div></div><div class="overlay" id="ov"></div>`; }
+function render() {
+  const a = appEl(), s = a.querySelector(".scr"), keep = s ? s.scrollTop : 0;
+  const focusNew = document.activeElement && document.activeElement.id === "np";
+  a.className = "app t-" + theme; a.innerHTML = inner(theme);
+  a.querySelector(".scr").scrollTop = keep;
+  document.documentElement.style.background = THEME_BG[theme];
+  document.querySelector('meta[name="theme-color"]').content = THEME_BG[theme];
+  if (focusNew) document.getElementById("np").focus();
+}
+
+// The Codenames reveal: the new look spreads out in a circle from the button you tapped
+function applyTheme(k, btn) {
+  if (k === theme || revealing) return;
+  try { localStorage.setItem(THEME_KEY, k); } catch (e) {}
+  const a = appEl();
+  if (reduce || !btn || !a.animate) { theme = k; return render(); }
+  revealing = true;
+  const br = btn.getBoundingClientRect(), W = innerWidth, H = innerHeight;
+  const x = br.left + br.width / 2, y = br.top + br.height / 2;
+  const r = Math.hypot(Math.max(x, W - x), Math.max(y, H - y));
+  const clone = document.createElement("div");
+  clone.className = "app clone t-" + k; clone.setAttribute("aria-hidden", "true"); clone.innerHTML = inner(k);
+  document.body.appendChild(clone);
+  clone.querySelector(".scr").scrollTop = a.querySelector(".scr").scrollTop;
+  a.querySelectorAll(".tb").forEach(b => b.classList.toggle("on", b.dataset.theme === k));
+  const an = clone.animate([{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${r}px at ${x}px ${y}px)` }], { duration: 1800, easing: "cubic-bezier(.45,.05,.35,1)", fill: "both" });
+  an.onfinish = () => { theme = k; render(); clone.remove(); revealing = false; };
+}
+
+// ---------- tapping a square ----------
+function cell(i, c) { return appEl().querySelector(`.row[data-i="${CSS.escape(i)}"] .c[data-c="${CSS.escape(c)}"]`); }
+function tapCell(item, who) {
+  const before = JSON.stringify(deduce());
+  const current = board[item][who], next = STATES[(STATES.indexOf(current) + 1) % STATES.length];
+  const changed = [who];
   if (next === "has") {
-    // Confirming this cell: snapshot the row's other current states, tagged to this cell,
-    // then rule everyone else out. The snapshot lets us restore the row exactly if this
-    // specific confirmation gets undone later.
+    // Confirming: remember the rest of the row so undoing this exact square puts it back
     const snapshot = {};
-    Object.keys(board[item]).forEach(key => {
-      if (key === who || key.startsWith("__")) return;
-      snapshot[key] = board[item][key];
-    });
-    board[item].__snapshot = snapshot;
-    board[item].__confirmedWho = who;
-    Object.keys(snapshot).forEach(key => { board[item][key] = "out"; });
+    Object.keys(board[item]).forEach(key => { if (key === who || key.startsWith("__")) return; snapshot[key] = board[item][key]; });
+    board[item].__snapshot = snapshot; board[item].__confirmedWho = who;
+    Object.keys(snapshot).forEach(key => { if (board[item][key] !== "out") changed.push(key); board[item][key] = "out"; });
     board[item][who] = "has";
   } else if (current === "has" && board[item].__confirmedWho === who) {
-    // Un-confirming this exact cell: restore whatever the row looked like beforehand.
     const snapshot = board[item].__snapshot;
-    if (snapshot) {
-      Object.keys(snapshot).forEach(key => { board[item][key] = snapshot[key]; });
-    }
-    delete board[item].__snapshot;
-    delete board[item].__confirmedWho;
+    if (snapshot) Object.keys(snapshot).forEach(key => { board[item][key] = snapshot[key]; });
+    delete board[item].__snapshot; delete board[item].__confirmedWho;
     board[item][who] = next;
-  } else {
-    board[item][who] = next;
-  }
-
-  render();
+  } else board[item][who] = next;
   saveState();
+  render();
+  changed.forEach((c, k) => { const el = cell(item, c); if (!el) return; el.classList.add("anim"); if (k) el.querySelectorAll(".mk, .mk *").forEach(x => x.style.animationDelay = (k * .07) + "s"); });
+  const row = appEl().querySelector(`.row[data-i="${CSS.escape(item)}"]`);
+  if (next === "has" && theme === "deco") row.classList.add("shine");
+  if (next === "has" && theme !== "deco" && !reduce) { const s = row.querySelector(".strike"); s.style.transition = "none"; row.classList.remove("solved"); s.offsetWidth; s.style.transition = ""; row.classList.add("solved"); }
+  const d = deduce();
+  if (Object.values(d).every(x => x.known) && JSON.stringify(d) !== before) setTimeout(() => accuse(d), reduce ? 0 : 500);
 }
 
+function accuse(d) {
+  const ov = document.getElementById("ov"), w = esc(d.Suspects.card), wp = esc(d.Weapons.card), r = esc(d.Rooms.card);
+  ov.innerHTML = theme === "classic"
+    ? `<div class="acc"><div class="w">Case solved</div><div class="l">${w}<br>in the ${r}<br>with the ${wp}</div></div><div class="tap">Tap to keep playing</div>`
+    : theme === "note"
+    ? `<div class="acc"><div style="position:relative;display:inline-block"><span class="ring"></span><div class="w">J'accuse!</div></div><div class="l">${w}<br>in the ${r}<br>with the ${wp}</div></div><div class="tap">Tap to keep playing</div>`
+    : theme === "deco"
+    ? `<div class="acc"><div class="seal">C</div><div class="w">The case is closed</div><div class="l">${w}<br>in the ${r}<br>with the ${wp}</div></div><div class="tap" style="color:#e2b84f">Tap to keep playing</div>`
+    : `<div class="acc"><div class="w">Got 'em!</div><div class="l">${w}<br>in the ${r}<br>with the ${wp}</div><div class="stamp">CASE CLOSED</div></div><div class="tap" style="color:#fdf6e3">Tap to keep playing</div>`;
+  ov.classList.add("on");
+  if (reduce || !ov.animate) return;
+  ov.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
+  const acc = ov.querySelector(".acc");
+  if (theme === "classic") acc.animate([{ transform: "scale(.7)", opacity: 0 }, { transform: "scale(1.04)", opacity: 1, offset: .7 }, { transform: "none" }], { duration: 450 });
+  else if (theme === "note") {
+    acc.animate([{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0 0 0)" }], { duration: 1100, easing: "steps(18)" });
+    ov.querySelector(".ring").animate([{ clipPath: "circle(0% at 0% 50%)" }, { clipPath: "circle(150% at 0% 50%)" }], { duration: 600, delay: 1100, fill: "both" });
+  } else if (theme === "deco") {
+    acc.animate([{ transform: "scaleY(0)", opacity: 0 }, { transform: "scaleY(1)", opacity: 1 }], { duration: 600, easing: "cubic-bezier(.3,1.2,.5,1)" });
+    ov.querySelector(".seal").animate([{ transform: "scale(3) rotate(-30deg)", opacity: 0 }, { transform: "scale(.9)", opacity: 1, offset: .7 }, { transform: "scale(1)" }], { duration: 500, delay: 500, fill: "both" });
+  } else {
+    acc.animate([{ transform: "translateY(-120%) rotate(-12deg)" }, { transform: "translateY(0) rotate(-2deg)" }], { duration: 500, easing: "cubic-bezier(.3,1.4,.5,1)" });
+    ov.querySelector(".stamp").animate([{ transform: "scale(3) rotate(-20deg)", opacity: 0 }, { transform: "scale(1) rotate(-8deg)", opacity: 1 }], { duration: 300, delay: 600, fill: "both" });
+  }
+}
+
+// ---------- players ----------
 function addPlayer() {
-  const input = document.getElementById("newPlayerName");
-  const name = input.value.trim();
+  const input = document.getElementById("np"), name = input.value.trim();
   if (!name) return;
-  if (players.includes(name)) { input.value = ""; return; }
+  if (players.includes(name) || name === "Envelope" || name.startsWith("__") || players.length >= MAX_PLAYERS) { input.value = ""; return; }
   players.push(name);
   Object.keys(board).forEach(item => { board[item][name] = "empty"; });
-  input.value = "";
+  if (hasSaved) saveState();
   render();
-  saveState();
+  document.getElementById("np").focus();
 }
-
 function removePlayer(idx) {
   const name = players[idx];
   players.splice(idx, 1);
-  Object.keys(board).forEach(item => { delete board[item][name]; });
+  Object.keys(board).forEach(item => {
+    delete board[item][name];
+    if (board[item].__confirmedWho === name) { delete board[item].__confirmedWho; delete board[item].__snapshot; }
+    if (board[item].__snapshot) delete board[item].__snapshot[name];
+  });
+  if (hasSaved) saveState();
   render();
-  saveState();
 }
+function openGame() { screen = "game"; stripOpen = false; armNew = false; render(); appEl().querySelector(".scr").scrollTop = 0; }
 
-function clearEverything() {
-  if (confirm("Clear everything? This wipes all marks, players, and notes for a fresh game.")) {
-    players = ["P1", "P2"];
-    initBoard();
-    document.getElementById("notesArea").value = "";
-    render();
-    saveState();
+// ---------- events ----------
+document.addEventListener("click", e => {
+  if (e.target.closest(".clone")) return;
+  const tb = e.target.closest("[data-theme]"); if (tb) return applyTheme(tb.dataset.theme, tb);
+  const go = e.target.closest("[data-go]");
+  if (go) {
+    if (go.disabled) return;
+    const g = go.dataset.go;
+    if (g === "new") {
+      if (hasSaved && !armNew) { armNew = true; render(); setTimeout(() => { if (armNew && screen === "land") { armNew = false; render(); } }, 4000); return; }
+      initBoard(); notes = ""; saveState(); openGame();
+    }
+    if (g === "continue") openGame();
+    if (g === "home") { screen = "land"; armNew = false; render(); appEl().querySelector(".scr").scrollTop = 0; }
+    if (g === "strip") { stripOpen = !stripOpen; appEl().querySelector(".tstrip").classList.toggle("on", stripOpen); go.setAttribute("aria-expanded", stripOpen); }
+    return;
   }
+  if (e.target.closest(".overlay")) return document.getElementById("ov").classList.remove("on");
+  const c = e.target.closest(".c"), slot = e.target.closest(".slot.hint"), rm = e.target.closest("[data-rm]");
+  if (c) return tapCell(c.closest(".row").dataset.i, c.dataset.c);
+  if (slot) return sealGuess(slot);
+  if (rm) return removePlayer(+rm.dataset.rm);
+  if (e.target.id === "add") return addPlayer();
+});
+function sealGuess(slot) {
+  const card = deduce()[slot.dataset.slot].card;
+  if (card && board[card].Envelope !== "has") { board[card].Envelope = "maybe"; tapCell(card, "Envelope"); }
 }
+document.addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.id === "np") addPlayer();
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches(".slot.hint")) { e.preventDefault(); sealGuess(e.target); }
+});
+document.addEventListener("input", e => { if (e.target.id === "notesArea") { notes = e.target.value; saveState(); } });
 
-const hadSavedState = loadState();
-if (!hadSavedState) {
-  initBoard();
-}
 render();
 
-window.addEventListener("resize", updateStickyOffset);
-
-document.getElementById("notesArea").addEventListener("input", saveState);
 </script>
-
 </body>
 </html>
