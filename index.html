@@ -29,13 +29,16 @@
   .players { display: flex; gap: 6px; margin-bottom: 8px; align-items: center; }
   .players input { flex: 1; min-width: 0; height: 38px; padding: 0 10px; font-size: 15px; }
   .players button { height: 38px; padding: 0 12px; cursor: pointer; font-size: 13px; white-space: nowrap; }
-  .grid { position: relative; }
-  .row { display: grid; grid-template-columns: 104px repeat(var(--n), minmax(0, 1fr)); }
-  .row.head { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; }
-  .row .nm { display: flex; align-items: center; padding: 0 6px; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; position: relative; }
-  .row.head .nm, .row.head .ph { font-size: 11px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 6px 2px; line-height: 1.1; overflow: hidden; }
-  .cat { padding: 10px 6px 4px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
-  .c { height: 40px; border: 0; padding: 0; background: transparent; cursor: pointer; position: relative; display: flex; align-items: center; justify-content: center; color: inherit; -webkit-tap-highlight-color: transparent; }
+  .grid { position: relative; width: max-content; min-width: 100%; }
+  .row { display: grid; grid-template-columns: var(--cols, 150px repeat(var(--n), 84px)); }
+  .row.head { position: sticky; top: 0; z-index: 6; }
+  .row.head .nm { z-index: 7; }
+  .row .nm { display: flex; align-items: center; padding: 0 12px; font-size: 14px; white-space: nowrap; position: sticky; left: 0; z-index: 2; }
+  .row.head .nm, .row.head .ph { font-size: 12px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 10px 8px; line-height: 1.1; white-space: nowrap; }
+  .sec { position: relative; }
+  .cat { position: sticky; top: var(--headH, 36px); z-index: 4; }
+  .cat .lab { position: sticky; left: 0; display: block; width: var(--vis, 100%); padding: 8px 12px 6px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+  .c { height: 44px; border: 0; padding: 0; background: transparent; cursor: pointer; position: relative; display: flex; align-items: center; justify-content: center; color: inherit; -webkit-tap-highlight-color: transparent; }
   .c .mk { pointer-events: none; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
   .c svg { width: 24px; height: 24px; overflow: visible; }
   .strike { position: absolute; left: 4px; right: 6px; top: 50%; height: 2px; transform-origin: left; transform: scaleX(0); pointer-events: none; }
@@ -100,13 +103,14 @@
   .t-classic .slot.hint { border-color: #c9a24b; } .t-classic .slot.hint b { color: #c9a24b; }
   .t-classic .players input { background: #1e2127; border: 1px solid #2c3037; color: #e9e7e2; border-radius: 8px; }
   .t-classic .players button { background: #c9a24b; color: #14161a; border: 0; border-radius: 8px; font-weight: 700; }
-  .t-classic .grid { border: 1px solid #2c3037; border-radius: 10px; }
+  .t-classic .twwrap { border: 1px solid #2c3037; border-radius: 12px; overflow: hidden; }
+  .t-classic .tw { background: #14161a; }
   .t-classic .row.head { background: #1e2127; }
   .t-classic .row.head .ph, .t-classic .row.head .nm { color: #c9a24b; font-weight: 600; }
   .t-classic .row.head .nm { justify-content: flex-start; }
-  .t-classic .cat { background: #23262c; color: #8b8f98; padding: 5px 8px; }
+  .t-classic .cat { background: #23262c; } .t-classic .cat .lab { color: #8b8f98; padding: 6px 12px; }
   .t-classic .row:not(.head) { border-top: 1px solid #2c3037; }
-  .t-classic .row .nm { background: #1e2127; }
+  .t-classic .row .nm { background: #1e2127; box-shadow: 1px 0 0 #2c3037; }
   .t-classic .row.solved .nm { color: #8b8f98; }
   .t-classic .c { border-left: 1px solid #2c3037; }
   .t-classic .c.env { background: rgba(201,162,75,.05); }
@@ -164,11 +168,16 @@
   .t-note .slot.hint { animation: wobble 1.6s ease-in-out infinite; }
   .t-note .players input { background: transparent; border: 0; border-bottom: 2px solid #1f3b66; font: 20px Caveat; color: #1f3b66; border-radius: 0; }
   .t-note .players button { background: #1f3b66; color: #fff; border: 0; border-radius: 6px; font: 15px "Patrick Hand"; }
+  .t-note .twwrap { border-top: 1px solid #b9cde0; }
+  .t-note .tw { background: #f6efdc; }
   .t-note .row.head { background: #f6efdc; border-bottom: 2px solid #1f3b66; }
+  .t-note .row:not(.head) { border-bottom: 1px solid #b9cde0; }
+  .t-note .row .nm { background: #f6efdc; box-shadow: 2px 0 0 rgba(214,74,74,.5); }
+  .t-note .cat { background: #f6efdc; border-bottom: 1px solid #b9cde0; }
   .t-note .row.head .ph { font: 700 17px/1 Caveat; color: #1f3b66; }
   .t-note .row.head .nm { font: 700 17px/1 Caveat; color: #1f3b66; justify-content: flex-start; }
-  .t-note .cat { font: 700 20px/1 Caveat; letter-spacing: .02em; text-transform: none; color: #c0392b; padding-top: 16px; height: 40px; }
-  .t-note .row .nm { font-size: 16px; }
+  .t-note .cat .lab { font: 700 20px/1 Caveat; letter-spacing: .02em; text-transform: none; color: #c0392b; padding-top: 14px; height: 40px; }
+  .t-note .row .nm { font-size: 17px; }
   .t-note .c { border-left: 1px dotted rgba(31,59,102,.25); }
   .t-note .c.env { background: rgba(214,168,76,.14); }
   .t-note .c svg .d { fill: none; stroke: #2d2a32; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 70; stroke-dashoffset: 0; }
@@ -214,11 +223,15 @@
   .t-deco .row.head { background: #0e1512; border-bottom: 1px solid #e2b84f; box-shadow: 0 4px 0 -3px #e2b84f; }
   .t-deco .row.head .ph, .t-deco .row.head .nm { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: #e2b84f; }
   .t-deco .row.head .nm { justify-content: flex-start; }
-  .t-deco .cat { text-align: center; font: 400 15px Limelight, serif; letter-spacing: .3em; color: #e2b84f; padding: 14px 0 6px; display: flex; align-items: center; gap: 8px; }
-  .t-deco .cat::before, .t-deco .cat::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, #e2b84f); }
-  .t-deco .cat::after { transform: scaleX(-1); }
+  .t-deco .tw { background: #0e1512; }
+  .t-deco .twwrap { border-top: 1px solid rgba(226,184,79,.3); }
+  .t-deco .cat { background: #0e1512; }
+  .t-deco .row .nm { background: #0e1512; box-shadow: 1px 0 0 rgba(226,184,79,.25); }
+  .t-deco .cat .lab { text-align: center; font: 400 15px Limelight, serif; letter-spacing: .3em; color: #e2b84f; padding: 14px 0 6px; display: flex; align-items: center; gap: 8px; }
+  .t-deco .cat .lab::before, .t-deco .cat .lab::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, #e2b84f); }
+  .t-deco .cat .lab::after { transform: scaleX(-1); }
   .t-deco .row:not(.head) { border-bottom: 1px solid rgba(226,184,79,.12); }
-  .t-deco .row .nm { font-size: 13.5px; color: #dcd3bc; }
+  .t-deco .row .nm { font-size: 14px; color: #dcd3bc; }
   .t-deco .c { border-left: 1px solid rgba(226,184,79,.12); }
   .t-deco .c.env { background: rgba(31,90,64,.35); }
   .t-deco .c.out .mk { color: #6e3b37; font-size: 15px; }
@@ -259,15 +272,18 @@
   .t-board .slot.hint b { color: #c27a12; }
   .t-board .players input { background: #fdf6e3; border: 0; box-shadow: 0 2px 4px rgba(0,0,0,.3); font: 14px "Special Elite"; color: #231a12; border-radius: 0; }
   .t-board .players button { background: #231a12; color: #fdf6e3; border: 0; font: 700 13px "Courier Prime"; border-radius: 0; box-shadow: 0 2px 4px rgba(0,0,0,.3); }
-  .t-board .grid { background: #fdf6e3; box-shadow: 0 6px 14px rgba(0,0,0,.35); padding: 0 0 6px; }
-  .t-board .grid::before, .t-board .grid::after { content: ""; position: absolute; top: -8px; width: 70px; height: 20px; background: rgba(255,250,220,.6); box-shadow: 0 1px 2px rgba(0,0,0,.15); z-index: 6; }
-  .t-board .grid::before { left: -12px; transform: rotate(-30deg); } .t-board .grid::after { right: -12px; transform: rotate(30deg); }
+  .t-board .twwrap { box-shadow: 0 6px 14px rgba(0,0,0,.35); margin-top: 6px; }
+  .t-board .tw { background: #fdf6e3; }
+  .t-board .cat { background: #fdf6e3; }
+  .t-board .row .nm { background: #fdf6e3; box-shadow: 1px 0 0 #e5dcc4; }
+  .t-board .twwrap::before, .t-board .twwrap::after { content: ""; position: absolute; top: -8px; width: 70px; height: 20px; background: rgba(255,250,220,.6); box-shadow: 0 1px 2px rgba(0,0,0,.15); z-index: 6; }
+  .t-board .twwrap::before { left: -14px; transform: rotate(-30deg); } .t-board .twwrap::after { right: -14px; transform: rotate(30deg); }
   .t-board .row.head { background: #231a12; }
   .t-board .row.head .ph, .t-board .row.head .nm { color: #fdf6e3; font: 700 11px "Courier Prime"; }
   .t-board .row.head .nm { justify-content: flex-start; }
-  .t-board .cat { font: 400 15px "Permanent Marker"; color: #c0392b; text-transform: uppercase; letter-spacing: .08em; }
+  .t-board .cat .lab { font: 400 15px "Permanent Marker"; color: #c0392b; text-transform: uppercase; letter-spacing: .08em; }
   .t-board .row:not(.head) { border-bottom: 1px solid #e5dcc4; }
-  .t-board .row .nm { font-size: 12px; }
+  .t-board .row .nm { font-size: 13px; }
   .t-board .c { border-left: 1px solid #e5dcc4; }
   .t-board .c.env { background: repeating-linear-gradient(-45deg, rgba(192,57,43,.06) 0 6px, transparent 6px 12px); }
   .t-board .tape { position: absolute; width: 24px; height: 6px; background: rgba(192,57,43,.78); transform: rotate(45deg); box-shadow: 0 1px 1px rgba(0,0,0,.2); }
@@ -300,19 +316,38 @@
   button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
   .lbtn:disabled { opacity: .45; cursor: default; }
   .hint-text { font-size: 12px; color: var(--mute); margin: 8px 0 0; }
-  /* free notes under the grid */
-  .notesbox { margin-top: 16px; }
-  .notesbox h4 { margin: 0 0 6px; font: var(--hFont); color: var(--acc); }
-  .notesbox textarea { width: 100%; min-height: 120px; resize: vertical; padding: 10px; font: 15px/1.5 inherit; font-family: inherit; color: var(--ink); background: var(--cardBg); border: 1px solid var(--cardBd); border-radius: var(--cardR); }
-  .t-note .notesbox textarea { font: 21px/1.4 Caveat, cursive; background: rgba(255,251,233,.7); }
-  .t-board .notesbox textarea { background: #ffe98a; border: 0; box-shadow: 0 4px 8px rgba(0,0,0,.3); font: 15px/1.5 "Special Elite", monospace; color: #3a2a1a; transform: rotate(-.6deg); }
-  .t-board .notesbox h4 { color: #fdf6e3; text-shadow: 1px 1px 0 rgba(0,0,0,.35); }
-  .t-deco .notesbox h4 { letter-spacing: .2em; text-transform: uppercase; text-align: center; }
-  .t-classic .notesbox h4 { text-transform: uppercase; letter-spacing: .1em; color: var(--mute); }
+  /* ---------- game screen: fixed top, scrolling table fills the rest ---------- */
+  .game { position: absolute; inset: 0; display: flex; flex-direction: column; padding: max(10px, env(safe-area-inset-top, 0px)) max(10px, env(safe-area-inset-right, 0px)) max(10px, env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px)); }
+  .gtop { flex: none; width: 100%; max-width: 760px; margin: 0 auto; }
+  .gtop .case { margin-bottom: 8px; }
+  .twwrap { flex: 1; min-height: 0; position: relative; width: 100%; max-width: 760px; margin: 0 auto; }
+  .tw { position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  .row .nm .t { pointer-events: none; }
+  .t-note .game { background: #f6efdc; }
+  .t-classic .game { background: #14161a; } .t-deco .game { background: radial-gradient(ellipse at 50% -10%, rgba(226,184,79,.16), transparent 50%), #0e1512; }
+  .t-board .game { background: radial-gradient(circle at 20% 30%, rgba(0,0,0,.08) 1px, transparent 1.5px) 0 0 / 7px 7px, linear-gradient(#b8875a, #a47548); }
+  .hd .icb + .icb { margin-left: -4px; }
+  /* notes slide up from the bottom */
+  .nsheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 15; padding: 14px max(14px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px)); background: var(--cardBg); color: var(--ink); border-top: 1px solid var(--cardBd); box-shadow: 0 -10px 30px rgba(0,0,0,.35); border-radius: 18px 18px 0 0; transform: translateY(105%); transition: transform .3s cubic-bezier(.3,1.1,.5,1); }
+  .nsheet.on { transform: none; }
+  .nsheet .in { max-width: 560px; margin: 0 auto; }
+  .nsheet .nh { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .nsheet h4 { margin: 0; font: var(--hFont); color: var(--acc); }
+  .nsheet .done { min-height: 40px; padding: 0 16px; border-radius: var(--cardR); border: 0; background: var(--acc); color: var(--accInk); font: var(--btnFont); cursor: pointer; }
+  .nsheet textarea { width: 100%; height: 34vh; min-height: 140px; resize: none; padding: 10px; font: 15px/1.5 inherit; font-family: inherit; color: var(--ink); background: transparent; border: 1px solid var(--cardBd); border-radius: var(--cardR); }
+  .nsheet .ftr { margin-top: 8px; }
+  .t-note .nsheet { background: #fffbe9; } .t-note .nsheet textarea { font: 21px/1.4 Caveat, cursive; background: repeating-linear-gradient(180deg, transparent 0 28.4px, #b9cde0 28.4px 29.4px); }
+  .t-board .nsheet { background: #ffe98a; border: 0; } .t-board .nsheet textarea { font: 15px/1.5 "Special Elite", monospace; color: #3a2a1a; border-color: rgba(0,0,0,.2); } .t-board .nsheet h4 { color: #c0392b; } .t-board .nsheet .ftr { color: #3a2a1a; }
+  .t-deco .nsheet h4 { letter-spacing: .2em; text-transform: uppercase; }
+  .t-classic .nsheet h4 { text-transform: uppercase; letter-spacing: .1em; color: var(--mute); }
+  .icb.has-notes::after { content: ""; position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--acc); }
+  .icb { position: relative; }
   .confirm { display: none; }
   .confirm.on { display: block; }
   .t-classic .ftr, .t-deco .ftr { color: var(--mute); }
   .t-board .ftr { color: #3a2a1a; opacity: .8; }
+  .t-board .row.head .nm { background: #231a12; box-shadow: none; }
+  .t-classic .row.head .nm { box-shadow: 1px 0 0 #2c3037; }
 
 </style>
 </head>
@@ -334,7 +369,7 @@ const THEME_KEY = "cluedoTheme";
 const MAX_PLAYERS = 6;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-let theme = "classic", screen = "land", stripOpen = false, revealing = false, armNew = false;
+let theme = "classic", screen = "land", stripOpen = false, notesOpen = false, revealing = false, armNew = false;
 let players = [], board = {}, notes = "", hasSaved = false;
 const cols = () => ["Envelope", ...players];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -403,8 +438,8 @@ function mark(th, state, who) {
 
 const TITLES = {
   classic: { h: "Cluedo Notes", s: "Tap a square to mark it", env: "Envelope", tag: "Your private detective's grid", title: "Cluedo Notes" },
-  note: { h: "Case notes", s: "Tap a square to pencil it in", env: "✉ Env.", tag: "Pencil, paper and a hunch", title: "Cluedo notes" },
-  deco: { h: "Cluedo", s: "The Tudor Mansion Affair", env: "✉", tag: "A murder at the mansion", title: "Cluedo Notes" },
+  note: { h: "Case notes", s: "Tap a square to pencil it in", env: "✉ Envelope", tag: "Pencil, paper and a hunch", title: "Cluedo notes" },
+  deco: { h: "Cluedo", s: "The Tudor Mansion Affair", env: "Envelope", tag: "A murder at the mansion", title: "Cluedo Notes" },
   board: { h: "Who did it?", s: "Pin it. Tape it. Solve it.", env: "Envelope", tag: "Pin it. Tape it. Solve it.", title: "Cluedo Notes" }
 };
 const LOGO = {
@@ -433,29 +468,49 @@ function landHTML(th) {
     <p class="lsmall">Everything stays on this phone. Nothing is uploaded.</p></div>`;
 }
 
+const NOTES_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 3h10l4 4v14H5z"/><path d="M9 11h7M9 15h7M9 7h3"/></svg>`;
 function gameHTML(th) {
   const t = TITLES[th], d = deduce();
-  return `<div class="hd"><button class="icb" data-go="home" aria-label="Back to the start screen">${BACK}</button><div><h3>${t.h}</h3><span class="sub">${t.s}</span></div><button class="icb" data-go="strip" aria-label="Change the look" aria-expanded="${stripOpen}">${PALETTE}</button></div>
+  return `<div class="game"><div class="gtop">
+    <div class="hd"><button class="icb" data-go="home" aria-label="Back to the start screen">${BACK}</button><div><h3>${t.h}</h3><span class="sub">${t.s}</span></div><button class="icb ${notes.trim() ? "has-notes" : ""}" data-go="notes" aria-label="Notes">${NOTES_ICON}</button><button class="icb" data-go="strip" aria-label="Change the look" aria-expanded="${stripOpen}">${PALETTE}</button></div>
     <div class="tstrip ${stripOpen ? "on" : ""}">${pickerHTML(th)}</div>
     <div class="case">${Object.keys(CATEGORIES).map(cat => { const x = d[cat]; return `<div class="slot ${x.known ? "known" : x.hint ? "hint" : ""}" data-slot="${cat}" ${x.hint ? `role="button" tabindex="0" aria-label="Put ${esc(x.card)} in the envelope"` : ""}><small>${SLOT[cat]}</small><b>${x.card ? esc(x.card) : "?"}</b></div>`; }).join("")}</div>
-    <div class="grid" style="--n:${cols().length}">
-      <div class="row head"><div class="nm">Card</div>${cols().map(c => `<div class="ph">${c === "Envelope" ? t.env : esc(c)}</div>`).join("")}</div>
-      ${Object.entries(CATEGORIES).map(([cat, items]) => `<div class="cat">${cat}</div>` + items.map(i => {
+  </div>
+  <div class="twwrap"><div class="tw"><div class="grid" style="--n:${cols().length}">
+      <div class="row head"><div class="nm"><span class="t">Card</span></div>${cols().map(c => `<div class="ph"><span class="t">${c === "Envelope" ? t.env : esc(c)}</span></div>`).join("")}</div>
+      ${Object.entries(CATEGORIES).map(([cat, items]) => `<div class="sec"><div class="cat"><span class="lab">${cat}</span></div>` + items.map(i => {
         const solved = cols().some(c => board[i][c] === "has");
-        return `<div class="row ${solved ? "solved" : ""}" data-i="${esc(i)}"><div class="nm">${esc(i)}<span class="strike"></span></div>${cols().map(c => `<button class="c ${board[i][c]} ${c === "Envelope" ? "env" : ""}" data-c="${esc(c)}" aria-label="${esc(i)}, ${esc(c)}: ${board[i][c] === "empty" ? "unknown" : board[i][c] === "out" ? "ruled out" : board[i][c] === "maybe" ? "maybe" : "has it"}"><span class="mk">${mark(th, board[i][c], c)}</span></button>`).join("")}</div>`;
-      }).join("")).join("")}
-    </div>
-    <div class="notesbox"><h4>Notes</h4><textarea id="notesArea" placeholder="Suggestions made, who showed what, hunches…">${esc(notes)}</textarea></div>
-    <div class="ftr">Tap a square to cycle: blank → ruled out → maybe → has it. Confirming a card rules out the rest of its row; tap it again to undo. Tap a guess in the case file to put it in the envelope. Saved on this phone only.</div>`;
+        return `<div class="row ${solved ? "solved" : ""}" data-i="${esc(i)}"><div class="nm"><span class="t">${esc(i)}</span><span class="strike"></span></div>${cols().map(c => `<button class="c ${board[i][c]} ${c === "Envelope" ? "env" : ""}" data-c="${esc(c)}" aria-label="${esc(i)}, ${esc(c)}: ${board[i][c] === "empty" ? "unknown" : board[i][c] === "out" ? "ruled out" : board[i][c] === "maybe" ? "maybe" : "has it"}"><span class="mk">${mark(th, board[i][c], c)}</span></button>`).join("")}</div>`;
+      }).join("") + `</div>`).join("")}
+  </div></div></div>
+  <div class="nsheet ${notesOpen ? "on" : ""}"><div class="in"><div class="nh"><h4>Notes</h4><button class="done" data-go="notes">Done</button></div><textarea id="notesArea" placeholder="Suggestions made, who showed what, hunches…">${esc(notes)}</textarea>
+    <div class="ftr">Tap a square to cycle: blank → ruled out → maybe → has it. Confirming a card rules out the rest of its row; tap it again to undo. Tap a guess in the case file to put it in the envelope. Saved on this phone only.</div></div></div></div>`;
 }
 
+// Size every column to fit its longest text, then share any spare width out between the player columns
+function layoutGrid(root) {
+  const tw = root.querySelector(".tw"); if (!tw) return;
+  const grid = tw.querySelector(".grid"), vis = tw.clientWidth;
+  let nameW = 0;
+  grid.querySelectorAll(".row .nm .t").forEach(t => { nameW = Math.max(nameW, t.offsetWidth); });
+  nameW = Math.ceil(nameW + 30);
+  const colW = [...grid.querySelectorAll(".row.head .ph .t")].map(t => Math.max(64, Math.ceil(t.offsetWidth + 26)));
+  const total = nameW + colW.reduce((a, b) => a + b, 0);
+  if (total < vis) { const extra = (vis - total) / colW.length; colW.forEach((w, i) => colW[i] = w + extra); }
+  grid.style.setProperty("--cols", `${nameW}px ${colW.map(w => w.toFixed(1) + "px").join(" ")}`);
+  grid.style.setProperty("--vis", vis + "px");
+  grid.style.setProperty("--headH", grid.querySelector(".row.head").offsetHeight + "px");
+}
+const scrollState = root => { const s = root.querySelector(".scr"), t = root.querySelector(".tw"); return { s: s ? s.scrollTop : 0, tt: t ? t.scrollTop : 0, tl: t ? t.scrollLeft : 0 }; };
+function restoreScroll(root, st) { const s = root.querySelector(".scr"), t = root.querySelector(".tw"); if (s) s.scrollTop = st.s; if (t) { t.scrollTop = st.tt; t.scrollLeft = st.tl; } }
+
 const appEl = () => document.getElementById("app");
-function inner(th) { return `<div class="scr"><div class="wrap"><div class="top-gap"></div>${screen === "land" ? landHTML(th) : gameHTML(th)}</div></div><div class="overlay" id="ov"></div>`; }
+function inner(th) { return (screen === "land" ? `<div class="scr"><div class="wrap"><div class="top-gap"></div>${landHTML(th)}</div></div>` : gameHTML(th)) + `<div class="overlay" id="ov"></div>`; }
 function render() {
-  const a = appEl(), s = a.querySelector(".scr"), keep = s ? s.scrollTop : 0;
+  const a = appEl(), keep = scrollState(a);
   const focusNew = document.activeElement && document.activeElement.id === "np";
   a.className = "app t-" + theme; a.innerHTML = inner(theme);
-  a.querySelector(".scr").scrollTop = keep;
+  layoutGrid(a); restoreScroll(a, keep);
   document.documentElement.style.background = THEME_BG[theme];
   document.querySelector('meta[name="theme-color"]').content = THEME_BG[theme];
   if (focusNew) document.getElementById("np").focus();
@@ -474,10 +529,10 @@ function applyTheme(k, btn) {
   const clone = document.createElement("div");
   clone.className = "app clone t-" + k; clone.setAttribute("aria-hidden", "true"); clone.innerHTML = inner(k);
   document.body.appendChild(clone);
-  clone.querySelector(".scr").scrollTop = a.querySelector(".scr").scrollTop;
+  layoutGrid(clone); restoreScroll(clone, scrollState(a));
   a.querySelectorAll(".tb").forEach(b => b.classList.toggle("on", b.dataset.theme === k));
   const an = clone.animate([{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${r}px at ${x}px ${y}px)` }], { duration: 1800, easing: "cubic-bezier(.45,.05,.35,1)", fill: "both" });
-  an.onfinish = () => { theme = k; render(); clone.remove(); revealing = false; };
+  an.onfinish = () => { const st = scrollState(clone); theme = k; render(); restoreScroll(appEl(), st); clone.remove(); revealing = false; };
 }
 
 // ---------- tapping a square ----------
@@ -557,7 +612,7 @@ function removePlayer(idx) {
   if (hasSaved) saveState();
   render();
 }
-function openGame() { screen = "game"; stripOpen = false; armNew = false; render(); appEl().querySelector(".scr").scrollTop = 0; }
+function openGame() { screen = "game"; stripOpen = false; notesOpen = false; armNew = false; render(); const t = appEl().querySelector(".tw"); if (t) { t.scrollTop = 0; t.scrollLeft = 0; } }
 
 // ---------- events ----------
 document.addEventListener("click", e => {
@@ -573,7 +628,8 @@ document.addEventListener("click", e => {
     }
     if (g === "continue") openGame();
     if (g === "home") { screen = "land"; armNew = false; render(); appEl().querySelector(".scr").scrollTop = 0; }
-    if (g === "strip") { stripOpen = !stripOpen; appEl().querySelector(".tstrip").classList.toggle("on", stripOpen); go.setAttribute("aria-expanded", stripOpen); }
+    if (g === "notes") { notesOpen = !notesOpen; appEl().querySelector(".nsheet").classList.toggle("on", notesOpen); const b = appEl().querySelector('.hd [data-go="notes"]'); b.classList.toggle("has-notes", !!notes.trim()); if (notesOpen) setTimeout(() => document.getElementById("notesArea").focus({ preventScroll: true }), 320); else if (document.activeElement) document.activeElement.blur(); }
+    if (g === "strip") { stripOpen = !stripOpen; appEl().querySelector(".tstrip").classList.toggle("on", stripOpen); go.setAttribute("aria-expanded", stripOpen); setTimeout(() => layoutGrid(appEl()), 380); }
     return;
   }
   if (e.target.closest(".overlay")) return document.getElementById("ov").classList.remove("on");
@@ -593,7 +649,9 @@ document.addEventListener("keydown", e => {
 });
 document.addEventListener("input", e => { if (e.target.id === "notesArea") { notes = e.target.value; saveState(); } });
 
+let rsT; addEventListener("resize", () => { clearTimeout(rsT); rsT = setTimeout(() => layoutGrid(appEl()), 100); });
 render();
+if (document.fonts) document.fonts.ready.then(() => layoutGrid(appEl()));
 
 </script>
 </body>
