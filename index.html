@@ -349,6 +349,103 @@
   .t-board .row.head .nm { background: #231a12; box-shadow: none; }
   .t-classic .row.head .nm { box-shadow: 1px 0 0 #2c3037; }
 
+  /* ================= BIG SCREENS AND FOLDABLES ================= */
+  .game.duo { display: grid; gap: 10px; }
+  .game.duo .grp { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
+  .game.duo .grp.row-grp { flex-direction: row; }
+  .game.duo .grp.row-grp > * { flex: 1; min-width: 0; }
+  .game.duo .gtop, .game.duo .twwrap { max-width: none; margin: 0; }
+  .game.duo .twwrap { flex: 1; min-height: 0; }
+  .game.duo .case { margin: 0; }
+  .lay-book .game.duo, .lay-laptop .game.duo { gap: 0; }
+  .lay-book .game.duo .g-a { padding-right: 10px; } .lay-book .game.duo .g-b { padding-left: 10px; }
+  .lay-laptop .game.duo .g-a { padding-bottom: 8px; } .lay-laptop .game.duo .g-b, .lay-laptop .game.duo .g-c { padding-top: 10px; }
+  .lay-laptop .game.duo .g-c { padding-left: 10px; }
+  .lay-laptop .game.duo .hd { margin-bottom: 4px; }
+
+  /* notes written straight onto the page */
+  .notes-in { flex: 1; min-height: 120px; display: flex; flex-direction: column; background: var(--cardBg); border: 1px solid var(--cardBd); border-radius: var(--cardR); padding: 10px; }
+  .notes-in h4 { margin: 0 0 6px; font: var(--hFont); color: var(--acc); }
+  .notes-in textarea { flex: 1; min-height: 0; width: 100%; resize: none; border: 0; outline: none; background: transparent; color: var(--ink); font: 15px/1.5 Inter, sans-serif; padding: 0; }
+  .t-classic .notes-in h4 { text-transform: uppercase; letter-spacing: .1em; color: var(--mute); }
+  .t-note .notes-in { background: transparent; border: 0; border-top: 2px solid rgba(214,74,74,.45); border-radius: 0; padding: 6px 0 0; }
+  .t-note .notes-in h4 { color: #c0392b; transform: rotate(-2deg); transform-origin: left; }
+  .t-note .notes-in textarea { font: 21px/29.4px Caveat, cursive; color: #1f3b66; background: repeating-linear-gradient(180deg, transparent 0 28.4px, #b9cde0 28.4px 29.4px); }
+
+  /* the envelope as a column of slots */
+  .casebox { background: var(--cardBg); border: 1px solid var(--cardBd); border-radius: var(--cardR); padding: 10px; }
+  .casebox h4 { margin: 0 0 8px; font: var(--hFont); color: var(--mute); text-transform: uppercase; letter-spacing: .1em; }
+  .t-note .casebox { background: #fff4c4; border: 0; box-shadow: 0 3px 6px rgba(0,0,0,.15); transform: rotate(-1deg); }
+  .t-note .casebox h4 { color: #c0392b; text-transform: none; letter-spacing: 0; }
+  .case.vert { grid-template-columns: 1fr; }
+  .case.vert .slot { min-height: 0; display: flex; align-items: baseline; gap: 10px; text-align: left; padding: 10px 12px; }
+  .case.vert .slot small { width: 46px; flex: none; }
+  .case.vert .slot b { font-size: 17px; margin: 0; }
+  .lay-laptop .case.vert .slot { padding: 7px 12px; }
+
+  /* Notebook: the crease becomes the spiral binding */
+  .t-note .game.duo { background: #f6efdc; }
+  .t-note.lay-wide .game.duo, .t-note.lay-book .game.duo { background: linear-gradient(90deg, #f6efdc, #efe5cc 48%, #e2d6b8 50%, #efe5cc 52%, #f6efdc); }
+  .spiral { position: relative; height: 100%; display: flex; justify-content: space-evenly; align-items: center; pointer-events: none; z-index: 8; }
+  .spiral.v { flex-direction: column; width: 100%; }
+  .spiral.v i { display: block; width: 44px; height: 10px; margin: 0 -10px; border-radius: 6px; border: 3px solid #6f7680; border-left-color: #a9b0b8; background: transparent; box-shadow: inset 0 -2px 0 rgba(0,0,0,.15); }
+  .spiral.h { flex-direction: row; height: 100%; width: 100%; }
+  .spiral.h i { display: block; width: 10px; height: 40px; margin: -16px 0; border-radius: 6px; border: 3px solid #6f7680; border-top-color: #a9b0b8; }
+  .g-h { overflow: visible; }
+
+  /* Art deco: the case file as a gilded envelope */
+  .envbig { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 18px 14px; overflow: hidden; border: 1px solid rgba(226,184,79,.6); outline: 1px solid rgba(226,184,79,.25); outline-offset: -7px; background: linear-gradient(#13231c, #0b130f); text-align: center; }
+  .envbig .sun { position: absolute; left: 50%; bottom: -40%; width: 160%; aspect-ratio: 1; transform: translateX(-50%); background: repeating-conic-gradient(from 0deg, rgba(226,184,79,.12) 0 4deg, transparent 4deg 12deg); border-radius: 50%; pointer-events: none; }
+  .envbig .eh small { display: block; font: 600 10px "Josefin Sans"; letter-spacing: .4em; text-transform: uppercase; color: #9fb5a8; }
+  .envbig .eh b { display: block; font: 400 30px Limelight, serif; color: #e2b84f; letter-spacing: .06em; }
+  .envbig .ecap { position: relative; margin: 0; font: 600 12px "Josefin Sans"; letter-spacing: .12em; text-transform: uppercase; color: #9fb5a8; }
+  .envbig.solved { box-shadow: 0 0 30px rgba(226,184,79,.4) inset; }
+  .envbig.solved .ecap { color: #e2b84f; }
+  .case.big { position: relative; gap: 10px; }
+  .case.big .slot { min-height: 92px; display: flex; flex-direction: column; justify-content: center; }
+  .case.big .slot b { font-size: 19px; }
+  .lay-book .envbig .case.big { grid-template-columns: 1fr; }
+  .lay-book .envbig .case.big .slot { min-height: 76px; }
+  /* laptop: a cinema marquee in lights on the upright half */
+  .marq { flex: 1; min-height: 0; display: flex; padding: 4px 0 6px; }
+  .marq .mq { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 16px 22px; background: linear-gradient(#1a2a22, #0b130f); border: 2px solid #e2b84f; }
+  .marq .mq::before { content: ""; position: absolute; inset: -2px; border: 6px solid transparent; pointer-events: none;
+    background: radial-gradient(circle, #fff1c2 0 2px, #e2b84f 2.6px, transparent 3.4px) 0 0 / 16px 16px border-box;
+    -webkit-mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0); animation: chase 1.4s steps(2) infinite; }
+  @keyframes chase { to { background-position: 8px 0; } }
+  .marq .mt { text-align: center; font: 400 15px Limelight, serif; color: #e2b84f; letter-spacing: .14em; text-transform: uppercase; }
+  .marq .case.big .slot { min-height: 0; padding: 14px 8px; }
+  .marq .case.big .slot b { font-size: 24px; }
+
+  /* Evidence board: who holds what, on cork with red string */
+  .evboard { position: relative; flex: 1; min-height: 0; overflow: auto; background: radial-gradient(circle at 20% 30%, rgba(0,0,0,.1) 1px, transparent 1.5px) 0 0 / 7px 7px, linear-gradient(#b8875a, #a47548); border: 8px solid #6b4a2c; box-shadow: inset 0 0 18px rgba(0,0,0,.35); }
+  .evin { position: relative; min-height: 100%; padding: 12px; }
+  .strings { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 1; overflow: visible; }
+  .strings path { fill: none; stroke: #b3261e; stroke-width: 2; filter: drop-shadow(0 1px 0 rgba(0,0,0,.3)); }
+  .strings path.maybe { stroke-dasharray: 5 4; stroke: #c9503f; }
+  .evcols { position: relative; display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
+  .evc { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 16px; width: 92px; }
+  .evc:nth-child(odd) { transform: rotate(-1.5deg); } .evc:nth-child(even) { transform: rotate(1.5deg); margin-top: 8px; }
+  .photo { position: relative; width: 84px; padding: 6px 6px 4px; background: #fdf6e3; box-shadow: 0 3px 6px rgba(0,0,0,.35); text-align: center; }
+  .photo b { display: grid; place-items: center; height: 58px; background: linear-gradient(135deg, var(--pc), #231a12); color: #fdf6e3; font: 400 26px "Permanent Marker"; }
+  .photo small { display: block; font: 700 12px "Courier Prime"; color: #231a12; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .photo .pinh { position: absolute; top: -6px; left: 50%; margin-left: -6px; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff8, transparent 40%), var(--pc); box-shadow: 0 2px 2px rgba(0,0,0,.4); }
+  .idx { position: relative; width: 88px; padding: 6px 6px; background: repeating-linear-gradient(180deg, #fdfaf0 0 13px, #c9dbe9 13px 14px); border-top: 3px solid #d14b3f; box-shadow: 0 2px 4px rgba(0,0,0,.3); font: 700 12px/1.25 "Courier Prime"; color: #231a12; text-align: center; }
+  .idx.maybe { background: #ffe98a; border-top-color: #d99a1e; font-style: italic; }
+  .folder { position: relative; z-index: 2; float: right; width: 170px; margin: 0 0 10px 12px; padding: 16px 10px 10px; background: #e2c07a; box-shadow: 0 3px 6px rgba(0,0,0,.35); transform: rotate(2deg); }
+  .folder .tab { position: absolute; top: -14px; left: 10px; padding: 2px 12px; background: #e2c07a; font: 700 11px "Courier Prime"; text-transform: uppercase; letter-spacing: .08em; color: #5a3d17; border-radius: 4px 4px 0 0; }
+  .case.mini { grid-template-columns: 1fr; gap: 4px; }
+  .case.mini .slot { min-height: 0; padding: 4px 6px; display: flex; gap: 6px; align-items: baseline; text-align: left; background: #fdf6e3; }
+  .case.mini .slot small { width: 40px; flex: none; }
+  .case.mini .slot b { margin: 0; font-size: 12px; }
+  .lay-laptop .evboard { border-width: 6px; }
+  .lay-laptop .evcols { flex-wrap: nowrap; }
+  .lay-laptop .evc { gap: 10px; }
+  .lay-laptop .photo b { height: 40px; font-size: 20px; }
+  .lay-book .folder, .lay-tall .folder { float: none; width: auto; margin: 4px 0 18px; transform: rotate(-1deg); }
+  .lay-book .evcols { justify-content: center; gap: 12px 10px; }
+  .lay-book .evc { width: 90px; }
+
 </style>
 </head>
 <body>
@@ -488,8 +585,8 @@ function gameHTML(th) {
 }
 
 // Size every column to fit its longest text, then share any spare width out between the player columns
-function layoutGrid(root) {
-  const tw = root.querySelector(".tw"); if (!tw) return;
+function layoutGrid(root) { root.querySelectorAll(".tw").forEach(layoutTable); if (typeof afterLayout === "function") afterLayout(root); }
+function layoutTable(tw) {
   const grid = tw.querySelector(".grid"), vis = tw.clientWidth;
   let nameW = 0;
   grid.querySelectorAll(".row .nm .t").forEach(t => { nameW = Math.max(nameW, t.offsetWidth); });
@@ -509,7 +606,7 @@ function inner(th) { return (screen === "land" ? `<div class="scr"><div class="w
 function render() {
   const a = appEl(), keep = scrollState(a);
   const focusNew = document.activeElement && document.activeElement.id === "np";
-  a.className = "app t-" + theme; a.innerHTML = inner(theme);
+  a.className = "app t-" + theme + (typeof lay === "string" && lay ? " lay lay-" + lay : ""); a.innerHTML = inner(theme);
   layoutGrid(a); restoreScroll(a, keep);
   document.documentElement.style.background = THEME_BG[theme];
   document.querySelector('meta[name="theme-color"]').content = THEME_BG[theme];
@@ -521,13 +618,13 @@ function applyTheme(k, btn) {
   if (k === theme || revealing) return;
   try { localStorage.setItem(THEME_KEY, k); } catch (e) {}
   const a = appEl();
-  if (reduce || !btn || !a.animate) { theme = k; return render(); }
+  if (reduce || !btn || !a.animate || window.__simInstant) { theme = k; return render(); }
   revealing = true;
   const br = btn.getBoundingClientRect(), W = innerWidth, H = innerHeight;
   const x = br.left + br.width / 2, y = br.top + br.height / 2;
   const r = Math.hypot(Math.max(x, W - x), Math.max(y, H - y));
   const clone = document.createElement("div");
-  clone.className = "app clone t-" + k; clone.setAttribute("aria-hidden", "true"); clone.innerHTML = inner(k);
+  clone.className = "app clone t-" + k + (typeof lay === "string" && lay ? " lay lay-" + lay : ""); clone.setAttribute("aria-hidden", "true"); clone.innerHTML = inner(k);
   document.body.appendChild(clone);
   layoutGrid(clone); restoreScroll(clone, scrollState(a));
   a.querySelectorAll(".tb").forEach(b => b.classList.toggle("on", b.dataset.theme === k));
@@ -628,7 +725,7 @@ document.addEventListener("click", e => {
     }
     if (g === "continue") openGame();
     if (g === "home") { screen = "land"; armNew = false; render(); appEl().querySelector(".scr").scrollTop = 0; }
-    if (g === "notes") { notesOpen = !notesOpen; appEl().querySelector(".nsheet").classList.toggle("on", notesOpen); const b = appEl().querySelector('.hd [data-go="notes"]'); b.classList.toggle("has-notes", !!notes.trim()); if (notesOpen) setTimeout(() => document.getElementById("notesArea").focus({ preventScroll: true }), 320); else if (document.activeElement) document.activeElement.blur(); }
+    if (g === "notes") { const sh = appEl().querySelector(".nsheet"); if (!sh) { const ta = document.getElementById("notesArea"); if (ta) ta.focus(); return; } notesOpen = !notesOpen; sh.classList.toggle("on", notesOpen); const b = appEl().querySelector('.hd [data-go="notes"]'); b.classList.toggle("has-notes", !!notes.trim()); if (notesOpen) setTimeout(() => { const ta = document.getElementById("notesArea"); if (ta) ta.focus(); }, 300); }
     if (g === "strip") { stripOpen = !stripOpen; appEl().querySelector(".tstrip").classList.toggle("on", stripOpen); go.setAttribute("aria-expanded", stripOpen); setTimeout(() => layoutGrid(appEl()), 380); }
     return;
   }
@@ -650,8 +747,150 @@ document.addEventListener("keydown", e => {
 document.addEventListener("input", e => { if (e.target.id === "notesArea") { notes = e.target.value; saveState(); } });
 
 let rsT; addEventListener("resize", () => { clearTimeout(rsT); rsT = setTimeout(() => layoutGrid(appEl()), 100); });
-render();
+// (first render happens in duo.js once the layout is known)
 if (document.fonts) document.fonts.ready.then(() => layoutGrid(appEl()));
+
+// ================= BIG SCREENS AND FOLDABLES =================
+// Each look has its own arrangement for each way of holding the phone. The table, the marks and the
+// deductions are shared; only where things sit (and a few theme-only pieces) change.
+let lay = "";
+function segments() {
+  if (window.__simSegs !== undefined) return window.__simSegs;   // the preview page only
+  const v = window.viewport; return v && v.segments ? v.segments : null;
+}
+function layoutFor() {
+  const a = appEl(), w = a.clientWidth, h = a.clientHeight, sg = segments();
+  const folded = window.__simSegs !== undefined || !navigator.devicePosture || navigator.devicePosture.type === "folded";
+  if (sg && sg.length === 2 && folded) {
+    const [s0, s1] = sg;
+    if (s1.top >= s0.bottom - 1) return ["laptop", s0.height, s1.top - s0.bottom];
+    return ["book", s0.width, s1.left - s0.right];
+  }
+  if (w >= 740 && w / h >= 4 / 3) return ["wide"];
+  if (w >= 600 && h >= 700) return ["tall"];
+  return [""];
+}
+function applyLayout() {
+  const a = appEl(); if (!a) return;
+  const [m, segA, hinge] = layoutFor();
+  a.style.setProperty("--segA", (segA || 0) + "px"); a.style.setProperty("--hinge", (hinge || 0) + "px");
+  if (m !== lay) { lay = m; render(); } else layoutGrid(a);
+}
+
+// ---------- the arrangements ----------
+// areas: the CSS grid; each named area holds a column (or row) of blocks
+const BOOK_COLS = "var(--segA) var(--hinge) minmax(0, 1fr)", LAP_ROWS = "var(--segA) var(--hinge) minmax(0, 1fr)";
+const DUO = {
+  classic: {
+    tall: { cols: "minmax(0, 1fr)", rows: "auto minmax(0, 1fr) minmax(170px, 30%)", areas: "'a' 'b' 'c'", g: { a: ["hd", "case"], b: ["table"], c: ["notes"] } },
+    wide: { cols: "minmax(170px, 200px) minmax(0, 1fr) minmax(200px, 250px)", rows: "auto minmax(0, 1fr)", areas: "'t t t' 'a b c'", g: { t: ["hd"], a: ["caseV"], b: ["table"], c: ["notes"] } },
+    book: { cols: BOOK_COLS, rows: "minmax(0, 1fr)", areas: "'a h b'", g: { a: ["hd", "table"], b: ["case", "notes"] } },
+    laptop: { cols: "minmax(0, 1fr) minmax(0, 1fr)", rows: LAP_ROWS, areas: "'a a' 'h h' 'b c'", g: { a: ["hd", "table"], b: ["caseV"], c: ["notes"] } }
+  },
+  note: {
+    tall: { cols: "minmax(0, 1fr)", rows: "auto minmax(0, 1fr) minmax(170px, 30%)", areas: "'a' 'b' 'c'", g: { a: ["hd", "case"], b: ["table"], c: ["notes"] } },
+    wide: { cols: "minmax(0, 1fr) 36px minmax(0, 1fr)", rows: "minmax(0, 1fr)", areas: "'a h b'", g: { a: ["hd", "case", "tableA"], h: ["spiralV"], b: ["tableB", "notes"] } },
+    book: { cols: BOOK_COLS, rows: "minmax(0, 1fr)", areas: "'a h b'", g: { a: ["hd", "case", "tableA"], h: ["spiralV"], b: ["tableB", "notes"] } },
+    laptop: { cols: "minmax(0, 1fr)", rows: LAP_ROWS, areas: "'a' 'h' 'b'", g: { a: ["hd", "table"], h: ["spiralH"], b: { row: ["caseV", "notes"] } } }
+  },
+  deco: {
+    tall: { cols: "minmax(0, 1fr)", rows: "auto auto minmax(0, 1fr)", areas: "'a' 'b' 'c'", g: { a: ["hd"], b: ["envelope"], c: ["table"] } },
+    wide: { cols: "minmax(0, 1.25fr) minmax(0, 1fr)", rows: "minmax(0, 1fr)", areas: "'a b'", g: { a: ["hd", "table"], b: ["envelope"] } },
+    book: { cols: BOOK_COLS, rows: "minmax(0, 1fr)", areas: "'a h b'", g: { a: ["hd", "table"], b: ["envelope"] } },
+    laptop: { cols: "minmax(0, 1fr)", rows: LAP_ROWS, areas: "'a' 'h' 'b'", g: { a: ["marquee"], b: ["hd", "table"] } }
+  },
+  board: {
+    tall: { cols: "minmax(0, 1fr)", rows: "auto minmax(0, 42%) minmax(0, 1fr)", areas: "'t' 'a' 'b'", g: { t: ["hd"], a: ["evboard"], b: ["table"] } },
+    wide: { cols: "minmax(0, 1.1fr) minmax(0, 1fr)", rows: "auto minmax(0, 1fr)", areas: "'t t' 'a b'", g: { t: ["hd"], a: ["evboard"], b: ["table"] } },
+    book: { cols: BOOK_COLS, rows: "minmax(0, 1fr)", areas: "'a h b'", g: { a: ["hd", "table"], b: ["evboard"] } },
+    laptop: { cols: "minmax(0, 1fr)", rows: LAP_ROWS, areas: "'a' 'h' 'b'", g: { a: ["evboard"], b: ["hd", "table"] } }
+  }
+};
+
+// ---------- the blocks ----------
+function hdHTML(th, inlineNotes) {
+  const t = TITLES[th];
+  return `<div class="gtop"><div class="hd"><button class="icb" data-go="home" aria-label="Back to the start screen">${BACK}</button><div><h3>${t.h}</h3><span class="sub">${t.s}</span></div>${inlineNotes ? "" : `<button class="icb ${notes.trim() ? "has-notes" : ""}" data-go="notes" aria-label="Notes">${NOTES_ICON}</button>`}<button class="icb" data-go="strip" aria-label="Change the look" aria-expanded="${stripOpen}">${PALETTE}</button></div>
+    <div class="tstrip ${stripOpen ? "on" : ""}">${pickerHTML(th)}</div></div>`;
+}
+const slotsHTML = (d, cls = "") => `<div class="case ${cls}">${Object.keys(CATEGORIES).map(cat => { const x = d[cat]; return `<div class="slot ${x.known ? "known" : x.hint ? "hint" : ""}" data-slot="${cat}" ${x.hint ? `role="button" tabindex="0" aria-label="Put ${esc(x.card)} in the envelope"` : ""}><small>${SLOT[cat]}</small><b>${x.card ? esc(x.card) : "?"}</b></div>`; }).join("")}</div>`;
+function tableHTML(th, cats) {
+  const t = TITLES[th];
+  return `<div class="twwrap"><div class="tw"><div class="grid" style="--n:${cols().length}">
+      <div class="row head"><div class="nm"><span class="t">Card</span></div>${cols().map(c => `<div class="ph"><span class="t">${c === "Envelope" ? t.env : esc(c)}</span></div>`).join("")}</div>
+      ${cats.map(cat => `<div class="sec"><div class="cat"><span class="lab">${cat}</span></div>` + CATEGORIES[cat].map(i => {
+        const solved = cols().some(c => board[i][c] === "has");
+        return `<div class="row ${solved ? "solved" : ""}" data-i="${esc(i)}"><div class="nm"><span class="t">${esc(i)}</span><span class="strike"></span></div>${cols().map(c => `<button class="c ${board[i][c]} ${c === "Envelope" ? "env" : ""}" data-c="${esc(c)}" aria-label="${esc(i)}, ${esc(c)}: ${board[i][c] === "empty" ? "blank" : board[i][c] === "out" ? "ruled out" : board[i][c]}"><span class="mk">${mark(th, board[i][c], c)}</span></button>`).join("")}</div>`;
+      }).join("") + `</div>`).join("")}
+  </div></div></div>`;
+}
+const NOTE_HEAD = { classic: "Notes", note: "Margin notes", deco: "Notes", board: "Notes" };
+const notesInHTML = th => `<div class="notes-in"><h4>${NOTE_HEAD[th]}</h4><textarea id="notesArea" placeholder="Suggestions made, who showed what, hunches…">${esc(notes)}</textarea></div>`;
+const sheetHTML = () => `<div class="nsheet ${notesOpen ? "on" : ""}"><div class="in"><div class="nh"><h4>Notes</h4><button class="done" data-go="notes">Done</button></div><textarea id="notesArea" placeholder="Suggestions made, who showed what, hunches…">${esc(notes)}</textarea>
+  <div class="ftr">Saved on this phone only.</div></div></div>`;
+const SPIRAL = n => Array.from({ length: n }, () => "<i></i>").join("");
+function envelopeHTML(d) {
+  const solved = Object.values(d).every(x => x.known);
+  return `<div class="envbig ${solved ? "solved" : ""}"><div class="sun"></div><div class="eh"><small>The confidential</small><b>Case file</b></div>${slotsHTML(d, "big")}
+    <p class="ecap">${solved ? "The case is closed" : "Tap a glowing guess to seal it in the envelope"}</p></div>`;
+}
+function marqueeHTML(d) {
+  return `<div class="marq"><div class="mq"><div class="mt">Now showing · The Tudor Mansion Affair</div>${slotsHTML(d, "big")}</div></div>`;
+}
+const initials = n => n.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
+function evboardHTML(d) {
+  const colsH = players.map((p, i) => {
+    const held = allItems().filter(it => board[it][p] === "has"), maybe = allItems().filter(it => board[it][p] === "maybe");
+    return `<div class="evc" style="--pc:${PIN[i % PIN.length]}"><div class="photo" data-ev="p${i}"><span class="pinh"></span><b>${esc(initials(p))}</b><small>${esc(p)}</small></div>
+      ${held.map(it => `<div class="idx" data-ev="p${i}">${esc(it)}</div>`).join("")}${maybe.map(it => `<div class="idx maybe" data-ev="p${i}">${esc(it)}?</div>`).join("")}</div>`;
+  }).join("");
+  return `<div class="evboard"><div class="evin"><svg class="strings" aria-hidden="true"></svg><div class="folder"><span class="tab">Case file</span>${slotsHTML(d, "mini")}</div><div class="evcols">${colsH}</div></div></div>`;
+}
+function block(th, k, d, inline) {
+  if (k === "hd") return hdHTML(th, inline);
+  if (k === "case") return slotsHTML(d);
+  if (k === "caseV") return `<div class="casebox"><h4>The envelope</h4>${slotsHTML(d, "vert")}</div>`;
+  if (k === "table") return tableHTML(th, Object.keys(CATEGORIES));
+  if (k === "tableA") return tableHTML(th, ["Suspects", "Weapons"]);
+  if (k === "tableB") return tableHTML(th, ["Rooms"]);
+  if (k === "notes") return notesInHTML(th);
+  if (k === "spiralV") return `<div class="spiral v">${SPIRAL(22)}</div>`;
+  if (k === "spiralH") return `<div class="spiral h">${SPIRAL(30)}</div>`;
+  if (k === "envelope") return envelopeHTML(d);
+  if (k === "marquee") return marqueeHTML(d);
+  if (k === "evboard") return evboardHTML(d);
+  return "";
+}
+const baseGameHTML = gameHTML;
+gameHTML = function (th) {
+  const cfg = lay && DUO[th] && DUO[th][lay];
+  if (!cfg) return baseGameHTML(th);
+  const d = deduce(), all = Object.values(cfg.g).flatMap(v => Array.isArray(v) ? v : v.row), inline = all.includes("notes");
+  const groups = Object.entries(cfg.g).map(([area, v]) => { const row = !Array.isArray(v), list = row ? v.row : v; return `<div class="grp ${row ? "row-grp" : ""} g-${area}" style="grid-area:${area}">${list.map(k => block(th, k, d, inline)).join("")}</div>`; }).join("");
+  return `<div class="game duo" style="grid-template-columns:${cfg.cols};grid-template-rows:${cfg.rows};grid-template-areas:${cfg.areas}">${groups}</div>${inline ? "" : sheetHTML()}`;
+};
+
+// ---------- the evidence board's red string ----------
+function afterLayout(root) {
+  root.querySelectorAll(".evin").forEach(ev => {
+    const svg = ev.querySelector(".strings"), r0 = ev.getBoundingClientRect(); if (!r0.width) return;
+    svg.setAttribute("width", ev.scrollWidth); svg.setAttribute("height", ev.scrollHeight);
+    let out = "";
+    ev.querySelectorAll(".evc").forEach(col => {
+      const pts = [...col.children].map(el => { const r = el.getBoundingClientRect(); return { x: r.left - r0.left + r.width / 2 + ev.scrollLeft, top: r.top - r0.top + ev.scrollTop + 4, bot: r.bottom - r0.top + ev.scrollTop - 6, maybe: el.classList.contains("maybe") }; });
+      for (let i = 1; i < pts.length; i++) {
+        const a = pts[i - 1], b = pts[i], sag = 8 + (i % 2) * 6, mx = (a.x + b.x) / 2 + (i % 2 ? 9 : -9);
+        out += `<path d="M ${a.x} ${a.bot} Q ${mx} ${(a.bot + b.top) / 2 + sag} ${b.x} ${b.top}" class="${b.maybe ? "maybe" : ""}"/>`;
+      }
+    });
+    svg.innerHTML = out;
+  });
+}
+
+addEventListener("resize", applyLayout);
+if (navigator.devicePosture) navigator.devicePosture.addEventListener("change", applyLayout);
+["(vertical-viewport-segments: 2)", "(horizontal-viewport-segments: 2)"].forEach(q => { try { const m = matchMedia(q); m.addEventListener ? m.addEventListener("change", applyLayout) : m.addListener(applyLayout); } catch (e) {} });
+lay = layoutFor()[0]; applyLayout(); render();
 
 </script>
 </body>
